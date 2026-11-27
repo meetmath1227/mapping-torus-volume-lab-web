@@ -141,11 +141,58 @@ tbody tr:last-child td { border-bottom: 0; }
 #matrix-status { min-height: 18px; margin: 7px 0; }
 #matrix-canvas { width: 100%; max-width: 322px; aspect-ratio: 1.06; border-radius: 7px; background: #f7f9f6; }
 
+.spatial-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; }
+.spatial-summary::-webkit-details-marker { display: none; }
+#spatial-title { display: block; font-size: 19px; font-weight: 700; line-height: 1.32; letter-spacing: -.02em; }
+#spatial-meta { display: block; }
+.spatial-summary-action { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; color: #234e86; font-size: 12px; font-weight: 650; }
+.spatial-summary-action::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: translateY(-2px) rotate(45deg); }
+.spatial-collapse, #spatial-disclosure[open] .spatial-expand { display: none; }
+#spatial-disclosure[open] .spatial-collapse { display: inline; }
+#spatial-disclosure[open] .spatial-summary-action::after { transform: translateY(2px) rotate(225deg); }
+.spatial-toolbar, .spatial-modes, .spatial-camera-controls, .spatial-scene-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.spatial-toolbar { justify-content: space-between; gap: 9px; margin: 15px 0 11px; }
+.spatial-modes .quiet[aria-pressed="true"], #spatial-attach[aria-pressed="true"] { background: #eaf2fc; border-color: #9cb7d8; color: #234e86; }
+.spatial-camera-controls label { margin: 0; color: var(--muted); font-size: 12px; }
+#spatial-zoom { width: 77px; min-height: 26px; padding: 0; accent-color: var(--teal); }
+.spatial-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(192px, 222px); gap: 13px; align-items: start; }
+.spatial-stage {
+  background: radial-gradient(ellipse at 53% 46%, #ffffff 5%, #f0f5fa 100%);
+  border: 1px solid #dbe5ed;
+  border-radius: 9px;
+  min-width: 0;
+}
+.spatial-scene-actions { padding: 8px 9px 0; min-height: 42px; }
+#spatial-canvas { height: 352px; cursor: grab; touch-action: none; }
+#spatial-canvas:active { cursor: grabbing; }
+#spatial-canvas:focus-visible { outline-color: #527fae; outline-offset: -4px; }
+.spatial-visibility { display: flex; flex-wrap: wrap; gap: 3px 13px; padding: 7px 10px; border-top: 1px solid #dee7ee; }
+.spatial-visibility label { display: inline-flex; align-items: center; gap: 5px; margin: 0; color: #435c74; font-size: 11px; }
+.spatial-visibility input { min-height: 0; width: 13px; height: 13px; margin: 0; accent-color: #2e5c95; }
+.spatial-inspector select { min-height: 33px; padding: 4px 7px; font: 13px var(--code); }
+.spatial-inspector { min-width: 0; }
+.spatial-face-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 8px 0; }
+.spatial-face-buttons .quiet { padding-inline: 4px; min-height: 30px; font-family: var(--code); }
+#spatial-square-guide { margin: 11px 0 7px; }
+#spatial-square-guide h3 { margin: 0; color: #435c74; font-size: 12px; font-weight: 650; }
+#spatial-square { height: 160px; }
+#spatial-details dl { grid-template-columns: max-content minmax(0, 1fr); gap: 4px 7px; }
+#spatial-details dd { text-align: left; }
+#spatial-details .hint { line-height: 1.6; font-size: 12px; }
+#spatial-hint { margin-top: 8px; }
+
 @media (max-width: 940px) {
   .shell { width: calc(100% - 40px); }
   .layout { grid-template-columns: 248px minmax(0,1fr); gap: 14px; }
   .results, .inspection { padding: 17px; }
   .input-panel { padding: 14px; }
+}
+@media (min-width: 701px) and (max-width: 1040px) {
+  .spatial-grid { grid-template-columns: minmax(0, 1fr); }
+  .spatial-inspector { display: grid; grid-template-columns: minmax(0, 90px) minmax(0, 1fr); gap: 7px; align-items: center; }
+  .spatial-inspector label, .spatial-face-buttons { margin: 0; }
+  .spatial-face-buttons, #spatial-square-guide, #spatial-details { grid-column: 1 / -1; }
+  #spatial-square { max-width: 240px; }
 }
 @media (max-width: 700px) {
   .shell { width: calc(100% - 26px); }
@@ -155,6 +202,9 @@ tbody tr:last-child td { border-bottom: 0; }
   .layout { grid-template-columns: minmax(0,1fr); }
   .sidebar-note { display: none; }
   .results, .inspection { padding: 15px; }
+  .spatial-grid { grid-template-columns: minmax(0, 1fr); }
+  #spatial-canvas { height: 285px; }
+  #spatial-square { max-width: 240px; }
   #trace-chart { height: 233px; }
 }
 @media (max-width: 410px) {
@@ -241,6 +291,63 @@ tbody tr:last-child td { border-bottom: 0; }
       </aside>
 
       <div class="content-column">
+        <section class="panel inspection" id="spatial-panel" aria-labelledby="spatial-title">
+          <details id="spatial-disclosure">
+            <summary class="spatial-summary">
+              <span>
+                <span id="spatial-title" role="heading" aria-level="2">从曲面剖分到理想四面体</span>
+                <span id="spatial-meta" class="muted" aria-live="polite">正在准备剖分</span>
+              </span>
+              <span class="spatial-summary-action">
+                <span class="spatial-expand">展开三维图</span>
+                <span class="spatial-collapse">收起三维图</span>
+              </span>
+            </summary>
+          <div class="spatial-toolbar">
+            <div class="spatial-modes" role="group" aria-label="三维视图">
+              <button type="button" class="quiet" data-spatial-mode="surface" aria-pressed="true">曲面剖分</button>
+              <button type="button" class="quiet" data-spatial-mode="single" aria-pressed="false">翻边成四面体</button>
+              <button type="button" class="quiet" data-spatial-mode="layers" aria-pressed="false">分层与粘合</button>
+            </div>
+            <div class="spatial-camera-controls">
+              <label for="spatial-zoom">缩放</label><input id="spatial-zoom" type="range" min="0.7" max="2.5" step="0.05" value="1">
+              <button type="button" class="quiet" id="spatial-reset">复位</button>
+            </div>
+          </div>
+          <div class="spatial-grid">
+            <div class="spatial-stage">
+              <div class="spatial-scene-actions">
+                <div id="spatial-phases" class="spatial-modes" role="group" aria-label="翻边阶段">
+                  <button type="button" class="quiet" data-phase="old" aria-pressed="true">翻边前</button>
+                  <button type="button" class="quiet" data-phase="both" aria-pressed="false" hidden>显示四面</button>
+                  <button type="button" class="quiet" data-phase="next" aria-pressed="false">翻边后</button>
+                </div>
+                <button type="button" class="quiet" id="spatial-attach" aria-pressed="false" hidden>贴合选中面</button>
+              </div>
+              <canvas id="spatial-canvas" tabindex="0" role="img" aria-label="可旋转的三维剖分" aria-describedby="spatial-hint"></canvas>
+              <div id="spatial-visibility" class="spatial-visibility" role="group" aria-label="显示图层">
+                <label><input type="checkbox" data-spatial-show="faces" checked>三角面</label>
+                <label><input type="checkbox" data-spatial-show="edges" checked>边</label>
+                <label><input type="checkbox" data-spatial-show="vertices" checked>理想顶点</label>
+                <label><input type="checkbox" data-spatial-show="labels" checked>标签</label>
+                <label id="spatial-boundary-control" hidden><input type="checkbox" data-spatial-show="boundary" checked>球边界</label>
+              </div>
+            </div>
+            <div class="spatial-inspector">
+              <label id="spatial-step-label" for="spatial-tetra">翻边步骤</label>
+              <select id="spatial-tetra" disabled><option>等待计算</option></select>
+              <div id="spatial-square-guide">
+                <h3>剪开看到的四边形</h3>
+                <canvas id="spatial-square" role="img" aria-label="同色对边相粘的四边形"></canvas>
+              </div>
+              <div class="spatial-face-buttons" id="spatial-faces" role="group" aria-label="选择三角面" hidden></div>
+              <div id="spatial-details" class="shape-details" aria-live="polite"></div>
+            </div>
+          </div>
+          <p id="spatial-hint" class="hint">拖动或按方向键旋转。用滑块或聚焦画布后滚轮缩放。</p>
+          </details>
+        </section>
+
         <section class="panel results" aria-labelledby="results-title">
           <div class="panel-heading">
             <div><h2 id="results-title">体积与量子收敛</h2><p id="model-meta" class="muted">正在准备剖分</p></div>
@@ -691,8 +798,8 @@ function layerTetrahedra(sweep) {
   const bottom = [];
   const facePairs = [];
   const tets = [];
-  const vertexPairs = (source, target) => {
-    facePairs.push({a: source.tet, b: target.tet, from: source.vertices, to: target.vertices});
+  const vertexPairs = (source, target, periodic = false) => {
+    facePairs.push({a: source.tet, b: target.tet, from: source.vertices, to: target.vertices, periodic});
   };
   for (const move of sweep.moves) {
     if (move.kind === "relabel") {
@@ -734,7 +841,7 @@ function layerTetrahedra(sweep) {
   };
   activeFaces.forEach((_, f) => {
     const top = topForCut(f);
-    if (bottom[f]) vertexPairs(top, bottom[f]);
+    if (bottom[f]) vertexPairs(top, bottom[f], true);
   });
   requireValue(facePairs.length === 2 * tets.length, "四面体面的配对不完整。");
   const classes = new Map();
@@ -971,6 +1078,53 @@ function calculateGeometry(sweep, prescribedShapes, layers = layerTetrahedra(swe
     shapes, tetrahedra, edgeResidual: maxAbs(edgeRows.flat()), cuspResidual: maxAbs(cuspRows),
     edgeAngles: edgeRows.map(row => TAU + row[1])
   };
+}
+
+// spatial-geometry.mjs
+const regularShape = [0.5, Math.sqrt(3) / 2];
+const equator = [ONE, [-0.5, regularShape[1]], [-0.5, -regularShape[1]]];
+
+function idealKleinVertices(shape = regularShape) {
+  // Balance opposite edges on the boundary sphere. Their squared chord lengths
+  // AB², BC², BD² are proportional to |1-z|, |z|, 1 as prescribed by the cross-ratio.
+  const ab = abs(sub(ONE, shape));
+  const bc = abs(shape);
+  const total = ab + bc + 1;
+  const a = Math.sqrt(Math.max(0, (ab + bc - 1) / total));
+  const b = Math.sqrt(Math.max(0, (ab + 1 - bc) / total));
+  const c = Math.sqrt(Math.max(0, (bc + 1 - ab) / total));
+  return [[a, -b, c], [-a, b, c], [a, b, -c], [-a, -b, -c]];
+}
+
+function bracket([u, v], [x, y]) {
+  return sub(mul(u, y), mul(v, x));
+}
+
+function fromProjective([u, v]) {
+  // Stereographic projection of [u:v] also works when v is zero.
+  const uSquared = abs(u) ** 2;
+  const vSquared = abs(v) ** 2;
+  const norm = uSquared + vSquared;
+  const [re, im] = mul(u, [v[0], -v[1]]);
+  return [2 * re / norm, 2 * im / norm, (uSquared - vSquared) / norm];
+}
+
+function placeFaceOnEquator(face, shape = regularShape) {
+  const points = [[ONE, [0, 0]], [[0, 0], ONE], [shape, ONE], [ONE, ONE]];
+  const [first, second, third] = face.map(i => points[i]);
+  const [q0, q1, q2] = equator;
+  const fourth = points.findIndex((_, i) => !face.includes(i));
+  const point = points[fourth];
+  // The first Möbius map sends the face in order to infinity, 0 and 1.
+  const numerator = mul(bracket(point, second), bracket(third, first));
+  const denominator = mul(bracket(point, first), bracket(third, second));
+  // The inverse of the same construction on q0, q1, q2 maps those coordinates to the equator.
+  const s = mul(sub(q2, q0), denominator);
+  const t = mul(sub(q2, q1), numerator);
+  const result = [];
+  face.forEach((vertex, i) => { result[vertex] = [...equator[i], 0]; });
+  result[fourth] = fromProjective([sub(mul(q1, s), mul(q0, t)), sub(s, t)]);
+  return result;
 }
 
 // matrix.mjs
@@ -1814,11 +1968,12 @@ function prepareExperiment(input) {
   const config = isTorusWord ? {...supplied, ...torusInput(supplied.word)} : {...supplied, word: undefined};
   requireValue(config.geometry !== false || config.weights, "关闭几何求解时需要提供周期初始边权 weights。");
   const sweep = makeSweep(config);
-  let geometry, geometryError;
+  let geometry, geometryError, layers;
   if (config.geometry !== false) {
     try {
       requireValue(config.shapes === undefined || Array.isArray(config.shapes), "shapes 需要是复数数组。");
-      geometry = calculateGeometry(sweep, config.shapes?.map((z, k) => complexValue(z, `形状 ${k + 1}`)));
+      layers = layerTetrahedra(sweep);
+      geometry = calculateGeometry(sweep, config.shapes?.map((z, k) => complexValue(z, `形状 ${k + 1}`)), layers);
     } catch (error) {
       if (!config.weights || config.shapes !== undefined) throw error;
       geometryError = error.message;
@@ -1864,7 +2019,7 @@ function prepareExperiment(input) {
   const closure = closureError(sweep, histories);
   requireValue(closure < 1e-7, `经典边权未能周期闭合（最大相对残差 ${closure.toExponential(2)}），请检查 weights、moves 和 glue。`);
   return {
-    sweep, geometry, geometryError, weights, principal, histories, punctureLogs, theta, closure, supportingShapes,
+    sweep, geometry, geometryError, layers, weights, principal, histories, punctureLogs, theta, closure, supportingShapes,
     source: config.weights ? "provided" : "complete"
   };
 }
@@ -1876,11 +2031,13 @@ function experimentSummary(experiment) {
   let tetIndex = 0;
   const rowsFor = (tri, logs) => tri.edges.map((edge, i) => ({edge, weight: exp(logs[i]), log: logs[i]}));
   const steps = sweep.displays.map(({label, flip, relabel, start, end}) => {
-    const shape = flip ? geometry?.tetrahedra[tetIndex++] : undefined;
+    const tetrahedronIndex = flip ? tetIndex++ : undefined;
+    const shape = geometry?.tetrahedra[tetrahedronIndex];
     const after = relabel?.after ?? flip.after;
     const faces = flip?.faces ?? [...after.faces.keys()];
     return {
-      label, diagonal: flip?.diagonal, tetrahedron: shape,
+      label, diagonal: flip?.diagonal, tetrahedron: shape, tetrahedronIndex,
+      vertices: flip ? idealKleinVertices(shape?.shape) : undefined,
       trianglesBefore: faces.map(i => (flip?.before ?? relabel.before).faces[i]),
       trianglesAfter: faces.map(i => after.faces[i]),
       plus: flip?.plus, minus: flip?.minus, newDiagonal: flip && (relabel?.newFromOld.get(flip.diagonal) ?? flip.diagonal),
@@ -1888,11 +2045,28 @@ function experimentSummary(experiment) {
       before: rowsFor((flip ?? relabel).before, histories[start]), after: rowsFor(after, histories[end])
     };
   });
+  let layers = experiment.layers;
+  let facePairError;
+  if (!layers && tetIndex) {
+    try {
+      layers = layerTetrahedra(sweep);
+    } catch (error) {
+      facePairError = error.message;
+    }
+  }
+  const facePairs = layers?.facePairs.map(pair => ({
+    ...pair,
+    placedVertices: [
+      placeFaceOnEquator(pair.from, geometry?.shapes[pair.a]),
+      placeFaceOnEquator(pair.to, geometry?.shapes[pair.b])
+    ]
+  }));
   return {
     name: sweep.name, word: sweep.word, g: initial.g, p: initial.p, blocks: initial.blocks, closure, source,
     theta, punctureLogs, geometry, geometryError, steps, initialRows: rowsFor(initial, histories[0]),
     finalRows: rowsFor(initial, endLogs(sweep, histories)), edges: initial.edges, triangles: initial.faces, corners: initial.corners,
-    sigma: initial.sigma, blockCoefficients: basis.blocks, blockBasis: basis.U, glue: Object.fromEntries(sweep.closing.images)
+    sigma: initial.sigma, blockCoefficients: basis.blocks, blockBasis: basis.U, glue: Object.fromEntries(sweep.closing.images),
+    facePairs, facePairError
   };
 }
 
@@ -1995,6 +2169,764 @@ onmessage = ({data}) => {
 };
 </script>
   <script>window.volumeExample = {"name":"四穿孔球面算例","triangles":[["x0","y0","z0"],["y1","z1","x0"],["z0","x1","y1"],["z1","x1","y0"]],"moves":[{"flip":"y0"},{"flip":"y1","relabel":{"x0":"y0","x1":"y1","y0":"x0","y1":"x1"}},{"flip":"z0"},{"flip":"z1","relabel":{"x0":"z0","x1":"z1","z0":"x0","z1":"x1"}}],"glue":{}};
+const spatialModels = (() => {
+  const quad = [[0, 0], [1, 1], [0, 1], [1, 0]];
+  const faces = [[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]];
+  const edges = [[0, 1], [2, 3], [0, 2], [1, 3], [0, 3], [1, 2]];
+  const tau = 2 * Math.PI;
+  const hole = 0.047;
+  const torusCache = new Map();
+
+  function blend(a, b, t) {
+    return a.map((value, i) => value + (b[i] - value) * t);
+  }
+
+  function toPoincare(point) {
+    const squaredNorm = point.reduce((sum, x) => sum + x * x, 0);
+    const divisor = 1 + Math.sqrt(Math.max(0, 1 - squaredNorm));
+    return point.map(x => x / divisor);
+  }
+
+  function geodesic(a, b, segments = 20) {
+    // A geodesic chord in the Klein ball maps to an orthogonal arc in the Poincaré ball.
+    // The quarter-angle spacing places extra samples near the ideal endpoints.
+    return Array.from({length: segments + 1}, (_, i) =>
+      toPoincare(blend(a, b, (1 - Math.cos(Math.PI * i / segments)) / 2)));
+  }
+
+  function boundary(points, segments) {
+    return points.flatMap((point, i) => geodesic(point, points[(i + 1) % points.length], segments).slice(0, -1));
+  }
+
+  function torusPoint(s, t) {
+    const u = tau * s, v = tau * t;
+    const x = Math.cos(u), z = Math.sin(u), c = Math.cos(v), y = Math.sin(v);
+    const ring = 1.48 + 0.53 * c;
+    return {point: [ring * x, 0.53 * y, ring * z], normal: [x * c, y, z * c]};
+  }
+
+  function punctureDistance(s, t) {
+    return Math.hypot(Math.min(s, 1 - s), Math.min(t, 1 - t));
+  }
+
+  function clipCorner(polygon) {
+    const clipped = [];
+    for (let i = 0; i < polygon.length; i++) {
+      const first = polygon[i], second = polygon[(i + 1) % polygon.length];
+      const outside = punctureDistance(...first) >= hole;
+      const nextOutside = punctureDistance(...second) >= hole;
+      if (outside) clipped.push(first);
+      if (outside === nextOutside) continue;
+      let lo = 0, hi = 1;
+      for (let j = 0; j < 12; j++) {
+        const mid = (lo + hi) / 2;
+        if ((punctureDistance(...blend(first, second, mid)) >= hole) === outside) lo = mid;
+        else hi = mid;
+      }
+      clipped.push(blend(first, second, (lo + hi) / 2));
+    }
+    return clipped;
+  }
+
+  function torusSurface(phase) {
+    if (torusCache.has(phase)) return torusCache.get(phase);
+    const upper = phase === "next";
+    const divisions = 36;
+    const faceIndices = upper ? [2, 3] : [0, 1];
+    const tiles = [];
+    for (const [order, faceIndex] of faceIndices.entries()) {
+      const [a, b, c] = faces[faceIndex].map(i => quad[i]);
+      const grid = Array.from({length: divisions + 1}, (_, i) =>
+        Array.from({length: divisions + 1 - i}, (_, j) =>
+          a.map((v, k) => v + ((b[k] - v) * i + (c[k] - v) * j) / divisions)));
+      const addTile = tile => {
+        const clipped = clipCorner(tile);
+        if (clipped.length < 3) return;
+        const center = [0, 1].map(i => clipped.reduce((sum, point) => sum + point[i], 0) / clipped.length);
+        tiles.push({points: clipped.map(point => torusPoint(...point).point), normal: torusPoint(...center).normal, order});
+      };
+      for (let i = 0; i < divisions; i++) {
+        for (let j = 0; j < divisions - i; j++) {
+          addTile([grid[i][j], grid[i + 1][j], grid[i][j + 1]]);
+          if (j + i < divisions - 1) addTile([grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]]);
+        }
+      }
+    }
+    const sampleEdge = (fn, start, mark) => {
+      const points = Array.from({length: 81}, (_, i) => torusPoint(...fn(start + (1 - 2 * start) * i / 80)));
+      return {points, marker: torusPoint(...fn(mark)).point};
+    };
+    const boundaryEdges = [
+      sampleEdge(t => [0, t], hole, .72),
+      sampleEdge(t => [t, 0], hole, .68)
+    ];
+    const diagonal = sampleEdge(t => [t, upper ? 1 - t : t], hole / Math.sqrt(2), .35);
+    const puncture = Array.from({length: 49}, (_, j) => {
+      const angle = tau * j / 48;
+      return torusPoint(hole * Math.cos(angle), hole * Math.sin(angle)).point;
+    });
+    const out = {tiles, boundaryEdges, diagonal, puncture, puncturePosition: torusPoint(0, 0).point};
+    torusCache.set(phase, out);
+    return out;
+  }
+
+  function tetrahedralSurface(summary) {
+    if (!summary || summary.g !== 0 || summary.p !== 4 || summary.corners.length !== 4) return null;
+    const edgeNames = new Map();
+    const faceSets = new Set();
+    summary.corners.forEach((corners, f) => {
+      if (new Set(corners).size !== 3) return;
+      faceSets.add([...corners].sort().join(""));
+      corners.forEach((v, j) => {
+        const key = [v, corners[(j + 1) % 3]].sort().join("");
+        if (!edgeNames.has(key)) edgeNames.set(key, new Set());
+        edgeNames.get(key).add(summary.triangles[f][j]);
+      });
+    });
+    if (faceSets.size !== 4 || edgeNames.size !== 6 || [...edgeNames.values()].some(names => names.size !== 1)) return null;
+    const r = 1 / Math.sqrt(3);
+    return {
+      vertices: [[r, -r, r], [-r, r, r], [r, r, -r], [-r, -r, -r]],
+      edgeNames: edges.map(([a, b]) => [...edgeNames.get([a, b].join(""))][0])
+    };
+  }
+
+  const sphereWires = Array.from({length: 5}, (_, index) =>
+    Array.from({length: 73}, (_, j) => {
+      const a = tau * j / 72;
+      const x = Math.cos(a), y = Math.sin(a);
+      if (index === 0) return [x, y, 0];
+      if (index === 1) return [0, y, x];
+      const z = (index - 3) * 0.52;
+      const radius = Math.sqrt(1 - z * z);
+      return [radius * x, z, radius * y];
+    }));
+
+  return {quad, faces, edges, blend, geodesic, boundary, torusSurface, tetrahedralSurface, sphereWires};
+})();
+
+function createSpatialView(panel, {canvasSize, create, detailList, fmt, complex, selectStep}) {
+  const {quad, faces, edges, blend, geodesic, boundary, torusSurface, tetrahedralSurface, sphereWires} = spatialModels;
+  const find = name => panel.querySelector("#spatial-" + name);
+  const disclosure = find("disclosure");
+  const canvas = find("canvas"), square = find("square"), tetraSelect = find("tetra");
+  const modes = [...panel.querySelectorAll("[data-spatial-mode]")];
+  const phases = [...panel.querySelectorAll("[data-phase]")];
+  const zoomInput = find("zoom"), attach = find("attach");
+  const letters = "ABCD";
+  const colors = {old: "#af4628", next: "#08775b", side1: "#315fb2", side2: "#7050a1", paired: "#9a5f09", hole: "#a72c46"};
+  const faceColors = [[151, 187, 231], [176, 158, 218], [133, 194, 174], [138, 195, 213]];
+  const sphereEdgeColors = ["#2867ad", "#396e55", "#873a62", "#64429b", "#a14831", "#815615"];
+  const home = {torus: [.75, .72], sphere: [-.52, .31], single: [-.53, .34], layers: [-.22, .28], pair: [-1.04, .31]};
+  const show = {faces: true, edges: true, vertices: true, labels: true, boundary: true};
+  const orbit = {yaw: 0, pitch: 0, zoom: 1};
+  let summary, surface, tets = [], links = new Map(), selectedTet = 0, selectedFace = 0;
+  let mode = "surface", phase = "old", glued = false, hitAreas = [], drag, frame;
+
+  const average = points => points[0].map((_, i) => points.reduce((sum, point) => sum + point[i], 0) / points.length);
+  const diff = (a, b) => a.map((x, i) => x - b[i]);
+  const dot = (a, b) => a.reduce((sum, x, i) => sum + x * b[i], 0);
+  const cross = ([a, b, c], [x, y, z]) => [b * z - c * y, c * x - a * z, a * y - b * x];
+  const faceId = list => faces.findIndex(face => face.every(i => list.includes(i)));
+  const faceName = i => faces[i].map(v => letters[v]).join("");
+  const linkKey = (i, j) => i * 4 + j;
+  const mate = () => links.get(linkKey(selectedTet, selectedFace));
+  const stage = () => mode === "surface" ? surface?.kind : mode === "layers" && glued ? "pair" : mode;
+  const tetraName = i => "T" + (i + 1) + " · " + tets[i].label;
+  const currentTet = () => tets[selectedTet];
+  const faceOptions = faces.map((_, i) => {
+    const button = create("button", (i < 2 ? "翻前 " : "翻后 ") + faceName(i), "quiet");
+    button.type = "button";
+    button.addEventListener("click", () => choose(selectedTet, i));
+    return button;
+  });
+  find("faces").replaceChildren(...faceOptions);
+
+  function setSummary(data) {
+    summary = data;
+    tets = summary?.steps.flatMap((step, i) => step.vertices ? [{...step, step: i + 1}] : []) ?? [];
+    surface = summary?.g === 1 && summary.p === 1 ? {kind: "torus"} : tetrahedralSurface(summary);
+    if (surface?.vertices) surface.kind = "sphere";
+    links = new Map();
+    for (const {a, b, from, to, periodic, placedVertices} of summary?.facePairs ?? []) {
+      const first = {tet: a, face: faceId(from), order: from, vertices: placedVertices[0]};
+      const second = {tet: b, face: faceId(to), order: to, vertices: placedVertices[1]};
+      links.set(linkKey(a, first.face), {here: first, there: second, periodic});
+      links.set(linkKey(b, second.face), {here: second, there: first, periodic});
+    }
+
+    selectedTet = 0;
+    selectedFace = 0;
+    mode = surface ? "surface" : "single";
+    phase = surface ? "old" : "both";
+    glued = false;
+    const choices = tets.map((step, i) => {
+      const option = create("option", step.step + " · " + step.label + (step.label === "L" || step.label === "R" ? " 翻 " + step.diagonal : ""));
+      option.value = i;
+      return option;
+    });
+    tetraSelect.replaceChildren(...(choices.length ? choices : [create("option", summary ? "初始剖分" : "等待计算")]));
+    tetraSelect.disabled = !tets.length;
+    resetCamera();
+    renderControls();
+  }
+
+  function selectStepNumber(step) {
+    const target = tets.findIndex(tet => tet.step === step);
+    if (target >= 0 && target !== selectedTet) choose(target, 0, false);
+  }
+
+  function choose(tet, face, syncStep = true) {
+    if (!tets[tet]) return;
+    selectedTet = tet;
+    selectedFace = face;
+    if (!mate() && glued) {
+      glued = false;
+      resetCamera();
+    }
+    renderControls();
+    if (syncStep) selectStep(tets[tet].step);
+  }
+
+  function chooseMode(value) {
+    if (mode === value) return;
+    mode = value;
+    phase = value === "single" ? "both" : "old";
+    glued = false;
+    resetCamera();
+    renderControls();
+  }
+
+  function quadNames() {
+    const tet = currentTet();
+    if (tet) return {old: tet.diagonal, next: tet.newDiagonal, sides: [...tet.plus, ...tet.minus], relabel: tet.relabel};
+    const [diagonal, first, second] = summary.triangles[0];
+    return {old: diagonal, sides: [first, first, second, second]};
+  }
+
+  function sideName(name, data) {
+    return phase === "next" && data.relabel && Object.hasOwn(data.relabel, name) ? data.relabel[name] : name;
+  }
+
+  function renderControls() {
+    const tet = currentTet();
+    const fromSurface = mode === "surface";
+    const sphere = fromSurface && surface?.kind === "sphere";
+    const torus = fromSurface && surface?.kind === "torus";
+    const hasView = Boolean(tet || (fromSurface && surface));
+    for (const button of modes) {
+      const value = button.dataset.spatialMode;
+      button.disabled = value === "surface" ? !surface : !tet;
+      button.setAttribute("aria-pressed", String(mode === value));
+    }
+    find("phases").hidden = !tet || sphere || mode === "layers";
+    phases.forEach(button => {
+      button.hidden = mode !== "single" && button.dataset.phase === "both";
+      button.setAttribute("aria-pressed", String(phase === button.dataset.phase));
+    });
+    attach.hidden = mode !== "layers";
+    attach.disabled = !mate();
+    attach.setAttribute("aria-pressed", String(glued));
+    attach.textContent = glued ? "回到分层总览" : "贴合选中面";
+    find("visibility").hidden = !hasView;
+    find("boundary-control").hidden = torus || stage() === "layers";
+    find("square-guide").hidden = !hasView || sphere || mode === "layers";
+    tetraSelect.hidden = find("step-label").hidden = sphere;
+    find("faces").hidden = mode !== "layers";
+    faceOptions.forEach((button, i) => {
+      button.disabled = !tet;
+      button.setAttribute("aria-pressed", String(i === selectedFace));
+    });
+    if (tet) tetraSelect.value = selectedTet;
+    zoomInput.disabled = !hasView;
+    find("reset").disabled = !hasView;
+
+    let text = summary ? "当前剖分没有需要展示的翻边" : "正在准备剖分";
+    if (torus) text = "一次穿孔环面 · 两个三角形、三条边和一个穿孔";
+    if (sphere) text = "四穿孔球面 · 四个三角形、六条边和四个穿孔";
+    if (mode === "single" && tet) text = tet.tetrahedron ? "庞加莱球模型 · 四个理想顶点都在球面上" : "庞加莱球模型 · 正理想四面体示意";
+    if (mode === "layers" && tet) text = tets.length + " 个理想四面体" + (links.size ? " · " + links.size / 2 + " 对粘合面" : "");
+    find("meta").textContent = text;
+    canvas.setAttribute("aria-label", torus ? "一次穿孔环面上的剖分" : "可旋转的理想四面体");
+    const hint = "拖动或按方向键旋转。用滑块或聚焦画布后滚轮缩放。";
+    find("hint").textContent = hint + (mode === "layers" ? " 点选面可以追踪它的粘合对象。" : "");
+
+    const output = find("details");
+    if (torus) {
+      const data = quadNames();
+      const line = phase === "next" ? data.next : data.old;
+      const renames = phase === "next" ? Object.entries(data.relabel ?? {}).filter(([oldName, newName]) => oldName !== newName) : [];
+      const entries = [["对角线", line]];
+      if (renames.length) entries.push(["翻后重标记", renames.map(([a, b]) => a + "→" + b).join(" · ")]);
+      detailList(output, "两片三角形怎样铺满环面",
+        entries,
+        "方形以当前要翻的边为对角线展开。把两组同色对边分别粘起来，四个角就合到同一个穿孔 p。");
+    } else if (sphere) {
+      detailList(output, "四穿孔球面的初始剖分", [], "这里把四片三角形摆在一个理想四面体的表面上。每条弧形边上的标签都取自当前输入的剖分。");
+    } else if (tet && mode === "single") {
+      const entries = [["旧边 AB", tet.diagonal], ["新边 CD", tet.newDiagonal]];
+      if (tet.tetrahedron) entries.push(["形状 z", complex(tet.tetrahedron.shape, 4)], ["体积", fmt(tet.tetrahedron.volume, 7)]);
+      const note = phase === "old" ? "翻边前的 ABC、ABD 沿橙色的 AB 相接。"
+        : phase === "next" ? "翻边后的 ACD、BCD 沿绿色的 CD 相接。"
+          : "切换「翻边前」与「翻边后」。两组各有两个三角面，合起来正好围成四面体。";
+      detailList(output, tetraName(selectedTet), entries, note);
+    } else if (tet) {
+      const entries = [["选中面", faceName(selectedFace)]];
+      const pair = mate();
+      if (pair) {
+        entries.push(["配对面", "T" + (pair.there.tet + 1) + " · " + faceName(pair.there.face)],
+          ["粘合位置", pair.periodic ? "首尾粘合" : "层间粘合"],
+          ["顶点对应", pair.here.order.map((v, i) => letters[v] + "↔" + letters[pair.there.order[i]]).join(" · ")]);
+      }
+      const note = pair ? (glued ? "金色弧边围出的三角形，就是这两个四面体的公共面。" : "虚线连起一对待粘合的面。") : summary.facePairError;
+      detailList(output, tetraName(selectedTet), entries, note);
+    } else {
+      output.replaceChildren();
+    }
+    queueDraw();
+  }
+
+  function resetCamera() {
+    [orbit.yaw, orbit.pitch] = home[stage()] ?? home.single;
+    setZoom(1);
+  }
+
+  function setZoom(value) {
+    zoomInput.value = Math.min(Number(zoomInput.max), Math.max(Number(zoomInput.min), value));
+    orbit.zoom = Number(zoomInput.value);
+    queueDraw();
+  }
+
+  function moveCamera(dx, dy) {
+    orbit.yaw += dx;
+    orbit.pitch += dy;
+    queueDraw();
+  }
+
+  function camera(width, height, spanX, spanY) {
+    const scale = Math.min((width - 45) / spanX, (height - 44) / spanY) * orbit.zoom;
+    const distance = 5.7 + Math.max(spanX, spanY) * .75;
+    const cx = Math.cos(orbit.yaw), sx = Math.sin(orbit.yaw), cy = Math.cos(orbit.pitch), sy = Math.sin(orbit.pitch);
+    function rotate([x, y, z]) {
+      const d = x * sx + z * cx;
+      return [x * cx - z * sx, y * cy - d * sy, y * sy + d * cy];
+    }
+    function project(point, offset = [0, 0, 0]) {
+      const [x, y, depth] = rotate(point.map((value, i) => value + offset[i]));
+      const perspective = scale * distance / (distance - depth);
+      return [width / 2 + perspective * x, height / 2 - perspective * y, depth];
+    }
+    return {project, rotate, distance, scale, center: [width / 2, height / 2]};
+  }
+
+  function path(ctx, points, close = false) {
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+    if (close) ctx.closePath();
+  }
+
+  function writeLabel(ctx, value, [x, y], color = "#203952", size = 13) {
+    ctx.font = "600 " + size + "px Cascadia Mono, Microsoft YaHei UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = "#f8fbff";
+    ctx.strokeText(value, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(value, x, y);
+  }
+
+  function outside([x, y], [cx, cy], gap) {
+    const dx = x - cx, dy = y - cy;
+    const distance = Math.hypot(dx, dy) || 1;
+    return [x + gap * dx / distance, y + gap * dy / distance];
+  }
+
+  function point(ctx, [x, y], radius, fill) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 2 * Math.PI);
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+
+  function tint(rgb, brightness = 1, alpha = 1) {
+    const values = rgb.map(channel => Math.min(255, Math.round(channel * brightness)));
+    return "rgba(" + [...values, alpha].join(",") + ")";
+  }
+
+  function drawSquare() {
+    if (find("square-guide").hidden) return;
+    const area = canvasSize(square);
+    if (!area) return;
+    const {ctx, width, height} = area;
+    const side = Math.min(103, width - 72, height - 49);
+    const left = (width - side) / 2, top = (height - side) / 2;
+    const points = quad.map(([s, t]) => [left + side * s, top + side * (1 - t)]);
+    const data = quadNames();
+    const after = phase === "next";
+    if (phase !== "both") {
+      const activeFaces = after ? [2, 3] : [0, 1];
+      activeFaces.forEach(i => {
+        path(ctx, faces[i].map(v => points[v]), true);
+        ctx.fillStyle = tint(faceColors[i], 1.04, .49);
+        ctx.fill();
+      });
+    }
+    function drawSide(i, color, name) {
+      const [a, b] = edges[i];
+      const first = points[a], second = points[b];
+      path(ctx, [first, second]);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.35;
+      ctx.stroke();
+      if (surface?.kind === "torus") {
+        // Parallel arrows on the torus fundamental polygon are identified.
+        const reversed = i === 3 || i === 5;
+        const [from, to] = reversed ? [second, first] : [first, second];
+        const [x, y] = blend(from, to, .56);
+        const delta = diff(to, from).map(value => value / side);
+        path(ctx, [[x - 5 * delta[0] + 3 * delta[1], y - 5 * delta[1] - 3 * delta[0]], [x, y],
+          [x - 5 * delta[0] - 3 * delta[1], y - 5 * delta[1] + 3 * delta[0]]]);
+        ctx.stroke();
+      }
+      writeLabel(ctx, sideName(name, data), outside(average([first, second]), [width / 2, height / 2], 15), color);
+    }
+    [colors.side1, colors.side1, colors.side2, colors.side2].forEach((color, i) => drawSide(i + 2, color, data.sides[i]));
+    const diagonals = phase === "both" ? [0, 1] : [after ? 1 : 0];
+    diagonals.forEach(i => {
+      const color = i ? colors.next : colors.old;
+      const [a, b] = edges[i];
+      path(ctx, [points[a], points[b]]);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.8;
+      ctx.setLineDash(phase === "both" && i === 1 ? [4, 3] : []);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      writeLabel(ctx, i ? data.next : data.old, blend(points[a], points[b], .37), color);
+    });
+    if (show.labels) points.forEach((position, i) => writeLabel(ctx, letters[i], outside(position, [width / 2, height / 2], 12)));
+  }
+
+  function isBehind([x, y, depth], tiles) {
+    for (const {points, bounds} of tiles) {
+      if (x < bounds[0] || x > bounds[1] || y < bounds[2] || y > bounds[3]) continue;
+      const [a] = points;
+      for (let i = 1; i + 1 < points.length; i++) {
+        const b = points[i], c = points[i + 1];
+        const [ux, uy] = diff(b, a), [vx, vy] = diff(c, a);
+        const px = x - a[0], py = y - a[1];
+        const area = ux * vy - uy * vx;
+        if (Math.abs(area) < 1e-6) continue;
+        const s = (px * vy - py * vx) / area;
+        const t = (ux * py - uy * px) / area;
+        if (s < 0 || t < 0 || s + t > 1) continue;
+        const surfaceDepth = a[2] + s * (b[2] - a[2]) + t * (c[2] - a[2]);
+        if (surfaceDepth > depth + .07) return true;
+      }
+    }
+    return false;
+  }
+
+  function drawTorus(ctx, view) {
+    const model = torusSurface(phase);
+    const data = quadNames();
+    const tiles = [];
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    if (show.faces) {
+      for (const tile of model.tiles) {
+        const normal = view.rotate(tile.normal);
+        const position = view.rotate(average(tile.points));
+        if (view.distance * normal[2] - dot(normal, position) <= 0) continue;
+        const points = tile.points.map(p => view.project(p));
+        const angle = Math.max(0, dot(normal, [-.25, .55, .71]));
+        const color = tint(faceColors[(phase === "next" ? 2 : 0) + tile.order], .86 + .21 * angle);
+        const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+        tiles.push({points, color, depth: position[2], bounds: [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]});
+      }
+      tiles.sort((a, b) => a.depth - b.depth);
+      ctx.lineWidth = .9;
+      for (const tile of tiles) {
+        path(ctx, tile.points, true);
+        ctx.strokeStyle = ctx.fillStyle = tile.color;
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+    const line = (points, color, weight) => {
+      const projected = points.map(p => view.project(p));
+      const hiddenAt = i => isBehind(blend(projected[i], projected[i + 1], .5), tiles);
+      let start = 0, hidden = hiddenAt(0);
+      for (let i = 1; i < projected.length; i++) {
+        const next = i + 1 === projected.length ? null : hiddenAt(i);
+        if (next === hidden) continue;
+        path(ctx, projected.slice(start, i + 1));
+        ctx.strokeStyle = hidden ? color + "75" : color;
+        ctx.lineWidth = hidden ? weight * .68 : weight;
+        ctx.setLineDash(hidden ? [3, 4] : []);
+        ctx.stroke();
+        start = i;
+        hidden = next;
+      }
+      ctx.setLineDash([]);
+    };
+    const upper = phase === "next";
+    const edgeColors = [colors.side1, colors.side2, upper ? colors.next : colors.old];
+    const edgeNames = [sideName(data.sides[0], data), sideName(data.sides[2], data), upper ? data.next : data.old];
+    const drawnEdges = [...model.boundaryEdges, model.diagonal];
+    if (show.edges) drawnEdges.forEach((edge, i) => line(edge.points.map(p => p.point), edgeColors[i], i === 2 ? 3.35 : 2.65));
+    if (show.vertices) line(model.puncture, colors.hole, 2.35);
+    if (show.labels && show.edges) {
+      drawnEdges.forEach((edge, i) => {
+        writeLabel(ctx, edgeNames[i], outside(view.project(edge.marker), view.center, 12), edgeColors[i], 15);
+      });
+    }
+    if (show.labels && show.vertices) {
+      const center = view.project(model.puncturePosition);
+      const position = outside(center, view.center, 22);
+      path(ctx, [center, blend(center, position, .68)]);
+      ctx.strokeStyle = colors.hole;
+      ctx.lineWidth = 1.15;
+      ctx.stroke();
+      writeLabel(ctx, "p", position, colors.hole, 16);
+    }
+  }
+
+  function drawBall(ctx, view) {
+    const radius = view.scale / Math.sqrt(1 - 1 / view.distance ** 2);
+    point(ctx, view.center, radius, "rgba(212,231,250,.28)");
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "#9db9d6b0";
+    ctx.stroke();
+    ctx.strokeStyle = "#9cb9d35e";
+    ctx.lineWidth = .8;
+    sphereWires.forEach(wire => {
+      path(ctx, wire.map(p => view.project(p)));
+      ctx.stroke();
+    });
+  }
+
+  function tetrahedraFor(width, height) {
+    if (stage() === "sphere") return {spanX: 2.18, spanY: 2.18, objects: [{...surface, offset: [0, 0, 0]}]};
+    if (stage() === "pair") {
+      const {here, there} = mate();
+      return {spanX: 2.18, spanY: 2.18, objects: [here, there].map(side => ({...side, offset: [0, 0, 0]}))};
+    }
+    if (mode === "single") return {spanX: 2.18, spanY: 2.18, objects: [
+      {tet: selectedTet, vertices: currentTet().vertices, offset: [0, 0, 0]}
+    ]};
+    const columns = Math.min(tets.length, Math.max(1, Math.ceil(Math.sqrt(tets.length * width / height))));
+    const rows = Math.ceil(tets.length / columns);
+    const gap = 2.16;
+    return {
+      spanX: 2 + gap * (columns - 1),
+      spanY: 2 + gap * (rows - 1) * .80,
+      objects: tets.map(({vertices}, tet) => ({
+        tet, vertices, offset: [gap * (tet % columns - (Math.min(columns, tets.length - Math.floor(tet / columns) * columns) - 1) / 2),
+          0, gap * ((rows - 1) / 2 - Math.floor(tet / columns))]
+      }))
+    };
+  }
+
+  function renderTetrahedra(ctx, view, objects) {
+    const viewMode = stage();
+    const sphere = viewMode === "sphere";
+    const pair = mate();
+    const scene = objects.map(object => {
+      const project = point => view.project(point, object.offset);
+      return {...object, project, corners: object.vertices.map(project)};
+    });
+    const isActive = object => viewMode !== "layers" || object.tet === selectedTet || object.tet === pair?.there.tet;
+    const patches = scene.flatMap(object => faces.map((face, i) => {
+      const points = face.map(j => object.vertices[j]);
+      const position = average(face.map(j => object.corners[j]));
+      let normal = cross(diff(points[1], points[0]), diff(points[2], points[0]));
+      if (dot(normal, diff(object.vertices[3 - i], average(points))) > 0) normal = normal.map(x => -x);
+      const front = view.rotate(normal)[2] > -.035;
+      const highlighted = viewMode === "pair" ? i === object.face : viewMode === "layers" &&
+        (object.tet === selectedTet && i === selectedFace || object.tet === pair?.there.tet && i === pair.there.face);
+      const visible = mode !== "single" || phase === "both" || (phase === "old" ? i < 2 : i >= 2);
+      const cut = boundary(points, viewMode === "layers" ? 9 : 23).map(object.project);
+      return {object, i, cut, position, front, highlighted, visible};
+    })).sort((a, b) => a.position[2] - b.position[2]);
+
+    hitAreas = patches.filter(patch => patch.front && patch.visible && !sphere);
+    if (show.boundary && viewMode !== "layers") drawBall(ctx, view);
+    const highlighted = patches.filter(patch => patch.highlighted);
+    for (const patch of patches) {
+      if (!show.faces || !patch.visible || viewMode === "pair" && patch.highlighted) continue;
+      path(ctx, patch.cut, true);
+      const alpha = isActive(patch.object) ? (patch.front ? .67 : .29) : .42;
+      ctx.fillStyle = patch.highlighted ? "rgba(244,189,87,.45)" : tint(faceColors[patch.i], 1.02, alpha);
+      ctx.fill();
+    }
+    if (viewMode === "layers" && highlighted.length === 2) {
+      const centers = highlighted.map(({cut}) => average(cut));
+      path(ctx, centers);
+      ctx.strokeStyle = colors.paired;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    for (const object of scene) {
+      const order = [[0, colors.old], [1, colors.next], [2, colors.side1], [3, colors.side1], [4, colors.side2], [5, colors.side2]];
+      if (sphere) order.forEach((entry, i) => { entry[1] = sphereEdgeColors[i]; });
+      const names = sphere ? object.edgeNames : mode === "single" ? quadNames() : null;
+      const dim = viewMode === "layers" && !isActive(object);
+      const center = average(object.corners);
+      if (show.edges) {
+        for (const [i, color] of order) {
+          if (mode === "single" && (phase === "old" && i === 1 || phase === "next" && i === 0)) continue;
+          const arc = geodesic(...edges[i].map(v => object.vertices[v]), 26).map(object.project);
+          ctx.lineWidth = dim ? 1.1 : i < 2 ? 3 : 2.0;
+          ctx.strokeStyle = dim ? "#9aabbf" : color;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          path(ctx, arc);
+          ctx.stroke();
+          if (show.labels && names && (sphere || i < 2)) {
+            const name = sphere ? names[i] : i ? names.next : names.old;
+            writeLabel(ctx, name, outside(arc[13], center, 10), color);
+          }
+        }
+      }
+      if (viewMode === "single" || sphere) {
+        object.corners.forEach((corner, i) => {
+          if (show.vertices) point(ctx, corner, 4.3, sphere ? sphereEdgeColors[i] : colors.hole);
+          if (show.labels && show.vertices) writeLabel(ctx, sphere ? "p" + (i + 1) : letters[i], outside(corner, center, 12), "#274569");
+        });
+      } else if (viewMode === "pair") {
+        if (show.labels) {
+          const tip = object.corners[3 - object.face];
+          writeLabel(ctx, "T" + (object.tet + 1), blend(center, tip, .68), "#23476b");
+        }
+      } else if (show.labels && (view.scale >= 15 || isActive(object))) {
+        writeLabel(ctx, "T" + (object.tet + 1), [center[0], Math.max(...object.corners.map(p => p[1])) + 13]);
+      }
+    }
+    for (const {cut} of (viewMode === "pair" ? highlighted.slice(0, 1) : highlighted)) {
+      path(ctx, cut, true);
+      ctx.strokeStyle = colors.paired;
+      ctx.lineWidth = 2.15;
+      if (viewMode === "pair" && show.faces) {
+        ctx.fillStyle = "rgba(241,184,75,.33)";
+        ctx.fill();
+      }
+      if (show.edges) ctx.stroke();
+    }
+    if (viewMode === "pair" && show.vertices) {
+      const {here, there} = pair;
+      const corners = here.order.map(v => scene[0].corners[v]);
+      const middle = average(corners);
+      corners.forEach((corner, i) => {
+        point(ctx, corner, 4, colors.paired);
+        if (show.labels) writeLabel(ctx, letters[here.order[i]] + "/" + letters[there.order[i]], outside(corner, middle, 15), colors.paired);
+      });
+    }
+  }
+
+  function draw() {
+    hitAreas = [];
+    if (!disclosure.open) return;
+    const area = canvasSize(canvas);
+    if (!area) return;
+    const {ctx, width, height} = area;
+    if (mode === "surface" && surface?.kind === "torus") {
+      drawTorus(ctx, camera(width, height, 4.38, 3.12));
+    } else if (currentTet() || (mode === "surface" && surface?.vertices)) {
+      const {objects, spanX, spanY} = tetrahedraFor(width, height);
+      renderTetrahedra(ctx, camera(width, height, spanX, spanY), objects);
+    } else {
+      writeLabel(ctx, "等待剖分数据", [width / 2, height / 2]);
+    }
+    drawSquare();
+  }
+
+  function queueDraw() {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = undefined;
+      draw();
+    });
+  }
+
+  function selectAt(event) {
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left, y = event.clientY - rect.top;
+    const hit = hitAreas.findLast(({cut}) => {
+      let inside = false;
+      for (let i = 0, j = cut.length - 1; i < cut.length; j = i++) {
+        const [ax, ay] = cut[i], [bx, by] = cut[j];
+        if ((ay > y) !== (by > y) && x < ax + (bx - ax) * (y - ay) / (by - ay)) inside = !inside;
+      }
+      return inside;
+    });
+    if (hit) choose(hit.object.tet, hit.i);
+  }
+
+  modes.forEach(button => button.addEventListener("click", () => chooseMode(button.dataset.spatialMode)));
+  phases.forEach(button => button.addEventListener("click", () => {
+    phase = button.dataset.phase;
+    renderControls();
+  }));
+  attach.addEventListener("click", () => {
+    if (!mate()) return;
+    glued = !glued;
+    resetCamera();
+    renderControls();
+  });
+  for (const input of panel.querySelectorAll("[data-spatial-show]")) {
+    input.addEventListener("change", () => {
+      show[input.dataset.spatialShow] = input.checked;
+      queueDraw();
+    });
+  }
+  tetraSelect.addEventListener("change", () => choose(Number(tetraSelect.value), 0));
+  zoomInput.addEventListener("input", () => setZoom(Number(zoomInput.value)));
+  find("reset").addEventListener("click", resetCamera);
+  canvas.addEventListener("pointerdown", event => {
+    if (zoomInput.disabled || event.button !== 0 || drag) return;
+    canvas.focus({preventScroll: true});
+    canvas.setPointerCapture(event.pointerId);
+    drag = {id: event.pointerId, x: event.clientX, y: event.clientY, moved: false};
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (drag?.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    Object.assign(drag, {x: event.clientX, y: event.clientY, moved: true});
+    moveCamera(dx * .009, dy * .009);
+  });
+  canvas.addEventListener("pointerup", event => {
+    if (drag?.id !== event.pointerId) return;
+    if (!drag.moved) selectAt(event);
+    drag = undefined;
+  });
+  canvas.addEventListener("lostpointercapture", () => { drag = undefined; });
+  canvas.addEventListener("wheel", event => {
+    if (zoomInput.disabled || document.activeElement !== canvas) return;
+    event.preventDefault();
+    setZoom(orbit.zoom + (event.deltaY < 0 ? .10 : -.10));
+  }, {passive: false});
+  canvas.addEventListener("keydown", event => {
+    if (zoomInput.disabled) return;
+    const directions = {ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, -.12], ArrowDown: [0, .12]};
+    const turn = directions[event.key];
+    if (!turn) return;
+    event.preventDefault();
+    moveCamera(...turn);
+  });
+  const resize = new ResizeObserver(queueDraw);
+  disclosure.addEventListener("toggle", queueDraw);
+  resize.observe(canvas);
+  resize.observe(square);
+  return {setSummary, selectStep: selectStepNumber};
+}
+
 (() => {
   "use strict";
   const byId = id => document.getElementById(id);
@@ -2054,6 +2986,8 @@ onmessage = ({data}) => {
     ctx.lineTo(x2, y2);
     ctx.stroke();
   }
+  const spatialView = createSpatialView(byId("spatial-panel"), {canvasSize, create, detailList, fmt, complex, selectStep});
+
   function download(name, content, type) {
     const url = URL.createObjectURL(new Blob([content], {type}));
     const link = create("a");
@@ -2127,6 +3061,7 @@ onmessage = ({data}) => {
       return;
     }
     Object.assign(state, {rows: [], selected: null, count: 0, step: 0, summary: null, matrices: null, points: []});
+    spatialView.setSummary(null);
     state.matrixRequest++;
     progress.value = 0;
     byId("matrix-run").disabled = true;
@@ -2226,12 +3161,14 @@ onmessage = ({data}) => {
       return button;
     }));
     byId("tetra-sum").hidden = !labels.length;
+    spatialView.setSummary(s);
     renderStep();
     renderSkew();
   }
 
   function selectStep(k) {
     state.step = k;
+    spatialView.selectStep(k);
     document.querySelectorAll("[data-step]").forEach(button => button.setAttribute("aria-pressed", String(Number(button.dataset.step) === k)));
     renderStep();
     drawFlip();
