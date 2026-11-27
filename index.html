@@ -1,0 +1,2702 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>映射环面体积实验台</title>
+  <style>:root {
+  color-scheme: light;
+  --paper: #f5f6f2;
+  --white: #fff;
+  --ink: #1c2c28;
+  --muted: #596962;
+  --line: #e2e8e1;
+  --teal: #176853;
+  --teal-soft: #e9f3ed;
+  --clay: #a85b38;
+  --chart-line: #d9e4dc;
+  --code: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  --ui: "Inter", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--ui); font-size: 14px; line-height: 1.58; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .45; }
+button, input, select, textarea { border: 1px solid #d8e2d9; border-radius: 7px; background: var(--white); }
+button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--teal); outline-offset: 3px;
+}
+a { color: var(--teal); text-underline-offset: 4px; }
+p, h1, h2, dl, dd { margin: 0; }
+code, .mono { font-family: var(--code); }
+.math, .formula { font-family: "STIX Two Text", "Cambria Math", Georgia, serif; }
+.shell { width: min(1248px, calc(100% - 64px)); margin-inline: auto; }
+.masthead { border-bottom: 1px solid #dde6dd; background: #fbfcfa; }
+.masthead-inner { height: 62px; display: flex; align-items: center; justify-content: space-between; }
+.masthead a { font-size: 13px; text-decoration: none; font-weight: 600; }
+.masthead a:hover { text-decoration: underline; }
+.brand { display: flex; align-items: center; gap: 11px; font-size: 14px; letter-spacing: .03em; font-weight: 700; }
+.brand-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; background: #183e33; }
+.brand-mark i { position: relative; display: block; width: 13px; height: 13px; transform: rotate(45deg); border: 1.4px solid #e8f7ee; }
+.brand-mark i::after { content: ""; position: absolute; top: 5px; right: 0; left: 0; border-top: 1px solid #e8f7ee; }
+.hero { padding: 33px 0 26px; }
+h1 { font-size: clamp(28px, 4vw, 44px); font-weight: 740; letter-spacing: -.045em; line-height: 1.18; }
+.hero p { margin-top: 10px; color: var(--muted); font-size: 15px; }
+.layout { display: grid; grid-template-columns: 288px minmax(0, 1fr); gap: 20px; align-items: start; padding-bottom: 52px; }
+.panel { border: 1px solid var(--line); background: var(--white); border-radius: 13px; box-shadow: 0 2px 3px rgba(26,54,37,.025); }
+.input-panel { padding: 19px; }
+h2 { font-size: 19px; line-height: 1.32; letter-spacing: -.02em; }
+.input-panel h2 { margin-bottom: 15px; }
+.examples { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+.examples button { padding: 5px 8px; font-size: 12px; white-space: nowrap; color: var(--muted); }
+.examples button span { font-family: var(--code); font-weight: 650; }
+.examples button[aria-pressed="true"], .step-buttons button[aria-pressed="true"] {
+  background: var(--teal-soft); border-color: #b5d4c1; color: var(--teal); font-weight: 700;
+}
+label { display: block; font-size: 13px; font-weight: 660; margin-bottom: 6px; }
+.input-panel > label, #word-fields label, #json-fields label { margin-top: 15px; }
+input, select, textarea { width: 100%; padding: 8px 9px; min-height: 38px; }
+input::placeholder { color: #678075; }
+textarea { resize: vertical; line-height: 1.55; font-size: 12px; }
+.hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+.input-help { margin-top: 14px; }
+.input-help summary { color: var(--muted); font-size: 12px; cursor: pointer; }
+.input-help label { margin-top: 9px; }
+.input-help dl { margin: 6px 0; font-size: 12px; }
+.input-help dt { font: 600 11px var(--code); margin-top: 8px; }
+.input-help dd { color: var(--muted); margin: 3px 0; }
+.link-button { background: none; border: 0; color: var(--teal); text-decoration: underline; padding: 5px 0; font-size: 12px; }
+.form-actions { display: flex; gap: 7px; margin-top: 18px; }
+.primary { background: #1c5545; border-color: #1c5545; color: #fff; width: 100%; min-height: 41px; font-weight: 720; }
+.primary:hover:not(:disabled) { background: #113e32; }
+.quiet { background: #fff; border-color: var(--line); padding: 6px 11px; color: #455b50; white-space: nowrap; font-size: 12px; font-weight: 630; min-height: 32px; }
+.quiet:hover:not(:disabled), .examples button:hover, .step-buttons button:hover { background: #f2f7f2; }
+.quiet[aria-pressed="true"] { background: #edf4ef; border-color: #d7e7db; color: #245641; }
+.run-status { min-height: 18px; margin-top: 8px; }
+progress { width: 100%; height: 7px; accent-color: var(--teal); }
+.error { color: #9b4228; padding-top: 6px; font-size: 12px; overflow-wrap: anywhere; }
+.sidebar-note { color: #51645a; display: flex; gap: 10px; margin: 16px 6px; font-size: 12px; }
+.note-rule { width: 2px; background: #b9d3c2; }
+.content-column { display: grid; gap: 18px; min-width: 0; }
+.results, .inspection { padding: 22px 24px 18px; }
+.panel-heading { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
+.muted { color: var(--muted); font-size: 12px; margin-top: 5px; }
+.metrics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 11px; margin-top: 17px; }
+.metric { display: flex; flex-direction: column; min-width: 0; min-height: 96px; justify-content: center; padding: 9px 14px; background: #f6f8f5; border: 1px solid #edf1eb; border-radius: 9px; }
+.metric-volume { background: #edf5ef; border-color: #e4f0e6; }
+.metric > span { font-size: 12px; color: #455c50; font-weight: 650; }
+.metric strong { font-size: clamp(20px, 2.85vw, 33px); font-weight: 680; letter-spacing: -.045em; color: #193e32; line-height: 1.2; font-variant-numeric: tabular-nums; margin: 3px 0; overflow-wrap: anywhere; }
+.metric small { font-size: 11px; color: #4e6358; }
+.plot-head { margin-top: 17px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.formula { font-size: 15px; color: #2f4139; }
+.plot-options { display: flex; gap: 4px; }
+.plot-options button { padding: 3px 8px; min-height: 26px; }
+.plot { position: relative; }
+canvas { display: block; width: 100%; }
+#trace-chart { height: 280px; touch-action: pan-y; }
+.tooltip { position: absolute; z-index: 1; pointer-events: none; white-space: pre-line; font-size: 12px; padding: 6px 9px; border-radius: 6px; background: #233a31; color: #fff; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 17px; justify-content: center; padding-top: 2px; color: #4d6056; font-size: 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.dot.teal { background: var(--teal); }
+.dot.clay { background: var(--clay); border-radius: 1px; }
+.dash { width: 17px; height: 0; border-top: 1.5px dashed #56645e; }
+.cross { font-size: 16px; line-height: .9; color: #596962; font-style: normal; }
+#numeric-note { margin-top: 10px; }
+.data-details { margin-top: 14px; border-top: 1px solid #eaf0e9; padding-top: 10px; }
+.data-details summary { font-weight: 640; color: #385145; cursor: pointer; font-size: 12px; }
+.table-scroll { overflow: auto; }
+.data-details .table-scroll { max-height: 295px; margin-top: 5px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #edf2ec; }
+th { font-weight: 650; color: #516658; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+.level-select { font-size: 12px; border: 0; background: none; color: var(--teal); text-decoration: underline; padding: 1px 2px; font-family: var(--code); }
+.step-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 13px 0; }
+.step-buttons button { padding: 5px 11px; color: #47594f; font-size: 12px; }
+.flip-grid, .matrix-grid { display: grid; align-items: start; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; margin-bottom: 8px; }
+#flip-diagram { height: 188px; border-radius: 8px; background: #f7f9f6; }
+.shape-details { background: #f7f9f6; border: 1px solid #edf1eb; border-radius: 8px; padding: 11px 12px; font-size: 12px; overflow-wrap: anywhere; color: #43564c; }
+.shape-details:empty { display: none; }
+.shape-details strong { font-size: 13px; color: var(--ink); display: block; margin-bottom: 5px; }
+.shape-details dl { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 5px 9px; }
+.shape-details dd { text-align: right; font-family: var(--code); }
+.shape-details .hint { margin-top: 8px; }
+.tetra-sum { margin: 10px 0 12px; color: var(--muted); font-size: 12px; }
+#tetra-bars { display: flex; gap: 3px; margin-top: 5px; }
+#tetra-bars button { min-width: 0; overflow: hidden; padding: 3px 0; font: 11px var(--code); color: #184d3b;
+  background: #d9ece0; border-color: #d9ece0; }
+#tetra-bars button:nth-child(even) { background: #ebefe2; border-color: #ebefe2; }
+#tetra-bars button[aria-pressed="true"] { background: #246553; border-color: #246553; color: #fff; }
+.edge-highlight td { background: #f3f8f3; }
+.skew-details { margin-top: 8px; font-size: 12px; color: var(--muted); }
+.skew-details table { width: auto; }
+.matrix-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+.matrix-controls label { margin: 0; }
+.matrix-controls input { width: 70px; min-height: 33px; padding: 4px 7px; }
+.matrix-controls select { width: auto; min-width: 120px; min-height: 33px; max-width: 100%; padding-block: 4px; }
+#matrix-status { min-height: 18px; margin: 7px 0; }
+#matrix-canvas { width: 100%; max-width: 322px; aspect-ratio: 1.06; border-radius: 7px; background: #f7f9f6; }
+
+@media (max-width: 940px) {
+  .shell { width: calc(100% - 40px); }
+  .layout { grid-template-columns: 248px minmax(0,1fr); gap: 14px; }
+  .results, .inspection { padding: 17px; }
+  .input-panel { padding: 14px; }
+}
+@media (max-width: 700px) {
+  .shell { width: calc(100% - 26px); }
+  .masthead-inner { height: 51px; }
+  .hero { padding: 21px 0 16px; }
+  .hero p { font-size: 13px; }
+  .layout { grid-template-columns: minmax(0,1fr); }
+  .sidebar-note { display: none; }
+  .results, .inspection { padding: 15px; }
+  #trace-chart { height: 233px; }
+}
+@media (max-width: 410px) {
+  .metric { min-height: 88px; padding: 8px; }
+  .metrics { gap: 5px; }
+  .flip-grid, .matrix-grid { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .formula { font-size: 13px; }
+  .plot-options button { padding-inline: 6px; }
+}
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i></span>曲面拓扑实验室</div>
+      <a href="https://arxiv.org/pdf/2112.12852v1" target="_blank" rel="noopener noreferrer">BWY 论文 §4–5 ↗</a>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="hero">
+      <h1>映射环面体积实验台</h1>
+      <p>选择曲面映射，逐步查看从理想四面体到量子交织算子迹的计算。</p>
+    </div>
+    <div class="layout">
+      <aside class="input-column">
+        <form id="inputs" class="panel input-panel">
+          <h2>实验输入</h2>
+          <div class="examples" aria-label="内置算例">
+            <button type="button" data-example="LR" aria-pressed="true">八字结 <span>LR</span></button>
+            <button type="button" data-example="LLR" aria-pressed="false"><span>LLR</span></button>
+            <button type="button" data-example="sphere" aria-pressed="false">四穿孔球面</button>
+          </div>
+          <label for="mode">输入类型</label>
+          <select id="mode">
+            <option value="word">一次穿孔环面 · L/R 字</option>
+            <option value="json">理想三角剖分 · JSON</option>
+          </select>
+          <div id="word-fields">
+            <label for="word">曲面自同胚 <span class="math">φ</span></label>
+            <input id="word" value="LR" autocomplete="off" spellcheck="false" class="mono" maxlength="100">
+            <p class="hint">例如 <code>LR</code> 或 <code>LLR</code>。每个字母对应一次翻边。</p>
+          </div>
+          <div id="json-fields" hidden>
+            <label for="json-input">剖分、翻边和首尾粘合</label>
+            <textarea id="json-input" class="mono" spellcheck="false" rows="11"></textarea>
+            <details class="input-help">
+              <summary>查看 JSON 字段</summary>
+              <dl>
+                <dt>triangles</dt><dd>顺时针边名，每条边出现两次。</dd>
+                <dt>moves</dt><dd><code>flip</code> 翻当前边，<code>relabel</code> 把旧边名映到新边名。</dd>
+                <dt>glue</dt><dd>初始边映到末端边。同名可省略。</dd>
+                <dt>weights</dt><dd>可选的周期初始边权，复数写作 <code>[实部, 虚部]</code>。</dd>
+                <dt>punctureLogs</dt><dd>可选的穿孔中心对数，按剖分推导的穿孔顺序输入。</dd>
+              </dl>
+              <button type="button" class="link-button" id="save-input">导出当前 JSON</button>
+            </details>
+          </div>
+          <label for="levels">量子阶数 <span class="math">n</span></label>
+          <input id="levels" class="mono" autocomplete="off" spellcheck="false">
+          <p class="hint">输入奇数，逗号分隔。<code>3:31:4</code> 表示从 3 起每隔 4 取一点。</p>
+          <details class="input-help" id="advanced">
+            <summary>数值选项</summary>
+            <div id="branch-field">
+              <label for="branch">完备穿孔的对数分支 <span class="math">k</span></label>
+              <input id="branch" value="0" type="number" step="1">
+              <p class="hint">取 <span class="math">θ = 2πik</span>。改变分支可观察量子迹的变化。</p>
+            </div>
+            <label for="max-dimension">通用矩阵的维数上限</label>
+            <input id="max-dimension" value="125" type="number" min="1" max="512" step="1">
+            <p class="hint">第 5 节使用的维数为 <span class="math">n<sup>3g+p−3</sup></span>。</p>
+          </details>
+          <div class="form-actions">
+            <button type="submit" class="primary" id="run">运行计算</button>
+            <button type="button" id="stop" class="quiet" hidden>停止</button>
+          </div>
+          <div id="run-status" class="hint run-status" role="status" aria-live="polite"></div>
+          <progress id="progress" value="0" max="1" hidden aria-label="量子计算进度"></progress>
+          <p class="error" id="run-error" role="alert" hidden></p>
+        </form>
+        <div class="sidebar-note">
+          <span class="note-rule"></span>
+          <p>输入决定几何与周期边权。<br>阶数 <span class="math">n</span> 决定本次量子计算。</p>
+        </div>
+      </aside>
+
+      <div class="content-column">
+        <section class="panel results" aria-labelledby="results-title">
+          <div class="panel-heading">
+            <div><h2 id="results-title">体积与量子收敛</h2><p id="model-meta" class="muted">正在准备剖分</p></div>
+            <button class="quiet" id="save-csv" type="button" disabled>导出 CSV</button>
+          </div>
+          <div class="metrics">
+            <div class="metric metric-volume">
+              <span>四面体几何体积</span>
+              <strong id="geometry-volume">—</strong>
+              <small id="geometry-meta">边粘合与尖点完备性</small>
+            </div>
+            <div class="metric">
+              <span>有限阶量子估计 <i>V<sub>n</sub></i></span>
+              <strong id="estimate">—</strong>
+              <small id="estimate-meta">选择图上的采样点</small>
+            </div>
+          </div>
+          <div class="plot-head">
+            <span class="formula"><i>V<sub>n</sub></i> = (4π / <i>n</i>) log |Tr Λ<sub>n</sub>|</span>
+            <div class="plot-options" aria-label="绘图区间">
+              <button class="quiet" type="button" data-window="all" aria-pressed="true">全部</button>
+              <button class="quiet" type="button" data-window="tail" aria-pressed="false">高阶段</button>
+            </div>
+          </div>
+          <div class="plot" id="plot">
+            <canvas id="trace-chart" tabindex="0" role="img" aria-label="两个模四余数序列的体积估计。左右方向键切换采样点。"></canvas>
+            <div id="tooltip" class="tooltip" hidden></div>
+          </div>
+          <div class="legend">
+            <span><i class="dot teal"></i>n ≡ 1 (mod 4)</span>
+            <span><i class="dot clay"></i>n ≡ 3 (mod 4)</span>
+            <span><i class="dash"></i>几何体积</span>
+            <span id="loss-legend" hidden><i class="cross">×</i>相消受限</span>
+          </div>
+          <p id="numeric-note" class="hint" hidden></p>
+          <details class="data-details">
+            <summary>查看各阶计算数据</summary>
+            <div class="table-scroll">
+              <table><thead><tr><th>n</th><th>log |Tr Λ<sub>n</sub>|</th><th>V<sub>n</sub></th><th>状态</th></tr></thead><tbody id="level-rows"></tbody></table>
+            </div>
+          </details>
+        </section>
+
+        <section class="panel inspection" aria-labelledby="flip-title">
+          <div class="panel-heading">
+            <div><h2 id="flip-title">翻边、边权与四面体</h2><p id="sweep-meta" class="muted">τ₀ → τ₁ → ··· → φ(τ₀)</p></div>
+          </div>
+          <div class="step-buttons" id="step-buttons" aria-label="选择剖分步骤"></div>
+          <div class="flip-grid">
+            <canvas id="flip-diagram" role="img" aria-label="翻前和翻后的两个三角形"></canvas>
+            <div class="shape-details" id="shape-details"></div>
+          </div>
+          <div id="tetra-sum" class="tetra-sum" hidden>
+            <span>体积的四面体分解</span>
+            <div id="tetra-bars" aria-label="各四面体对几何体积的贡献"></div>
+          </div>
+          <div class="table-scroll">
+            <table><thead><tr><th>边名</th><th>翻前边权</th><th>翻后边权</th></tr></thead><tbody id="edge-rows"></tbody></table>
+          </div>
+          <details class="data-details">
+            <summary>剖分的交换矩阵 σ 与分块</summary>
+            <div id="skew-details" class="skew-details"></div>
+          </details>
+        </section>
+
+        <section class="panel inspection" aria-labelledby="matrix-title">
+          <div class="panel-heading">
+            <div><h2 id="matrix-title">量子矩阵</h2><p class="muted">点选矩阵元查看复数值和计算分量。</p></div>
+            <button class="quiet" id="save-matrix" type="button" disabled>导出矩阵 JSON</button>
+          </div>
+          <div class="matrix-controls">
+            <label for="matrix-n">阶数 n</label>
+            <input id="matrix-n" type="number" min="3" step="2" value="7" class="mono">
+            <button type="button" class="quiet" id="matrix-run" disabled>计算矩阵</button>
+            <label for="operator">算子</label>
+            <select id="operator" disabled><option>等待计算</option></select>
+          </div>
+          <p class="hint" id="matrix-status" role="status"></p>
+          <div class="matrix-grid">
+            <canvas id="matrix-canvas" tabindex="0" role="img" aria-label="矩阵的绝对值热图，方向键选择单元格"></canvas>
+            <div id="matrix-details" class="shape-details"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script id="engine-source" type="text/plain">// complex.mjs
+const TAU = 2 * Math.PI;
+const ONE = [1, 0];
+const mod = (x, n) => ((x % n) + n) % n;
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const scale = (a, t) => [a[0] * t, a[1] * t];
+const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+const abs = a => Math.hypot(a[0], a[1]);
+const arg = a => Math.atan2(a[1], a[0] || 0);
+const polar = (r, t) => [r * Math.cos(t), r * Math.sin(t)];
+const exp = a => polar(Math.exp(a[0]), a[1]);
+const log = a => [Math.log(abs(a)), arg(a)];
+const rootPhase = (k, n) => polar(1, TAU * mod(k, n) / n);
+const div = (a, b) => {
+  const magnitude = Math.max(Math.abs(b[0]), Math.abs(b[1]));
+  const x = b[0] / magnitude, y = b[1] / magnitude;
+  const norm = x * x + y * y;
+  const xr = a[0] / magnitude, xi = a[1] / magnitude;
+  return [(xr * x + xi * y) / norm, (xi * x - xr * y) / norm];
+};
+const inv = a => div(ONE, a);
+const relative = (a, b) => abs(sub(a, b)) / Math.max(abs(a), abs(b), Number.MIN_VALUE);
+const finite = a => a.every(Number.isFinite);
+
+function requireValue(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+function complexValue(input, label) {
+  const z = typeof input === "number" ? [input, 0] : input;
+  requireValue(Array.isArray(z) && z.length === 2 && finite(z), `${label} 请用实数或 [实部, 虚部] 表示。`);
+  return z.slice();
+}
+
+function modularInverse(a, n) {
+  let [r, next] = [n, mod(a, n)];
+  let [u, v] = [0, 1];
+  while (next) {
+    const q = Math.floor(r / next);
+    [r, next] = [next, r - q * next];
+    [u, v] = [v, u - q * v];
+  }
+  requireValue(r === 1, `${a} 在模 ${n} 下不可逆。`);
+  return mod(u, n);
+}
+
+function maxAbs(values) {
+  let result = 0;
+  for (const x of values) result = Math.max(result, Math.abs(x));
+  return result;
+}
+
+// Compensated summation helps when the phases produce cancellation.
+function complexSum(values) {
+  let re = 0, im = 0, reError = 0, imError = 0;
+  for (const z of values) {
+    const x = z[0] - reError;
+    const y = z[1] - imError;
+    const nextRe = re + x;
+    const nextIm = im + y;
+    reError = (nextRe - re) - x;
+    imError = (nextIm - im) - y;
+    re = nextRe;
+    im = nextIm;
+  }
+  return [re, im];
+}
+
+// triangulation.mjs
+const rotate = (row, shift) => row.map((_, index) => row[(index + shift) % row.length]);
+const naturalSort = values => [...values].sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
+
+class DisjointSets {
+  constructor(size = 0) {
+    this.parent = Array.from({length: size}, (_, i) => i);
+  }
+  insert() {
+    const index = this.parent.length;
+    this.parent.push(index);
+    return index;
+  }
+  find(i) {
+    while (this.parent[i] !== i) {
+      this.parent[i] = this.parent[this.parent[i]];
+      i = this.parent[i];
+    }
+    return i;
+  }
+  join(i, j) {
+    this.parent[this.find(i)] = this.find(j);
+  }
+}
+
+function triangulation(faces) {
+  requireValue(Array.isArray(faces) && faces.length > 0, "triangles 需要至少一个三角形。");
+  const occurrences = new Map();
+  faces.forEach((face, f) => {
+    requireValue(Array.isArray(face) && face.length === 3, "每个三角形需要顺时针排列的三个边名。");
+    face.forEach((edge, s) => {
+      requireValue(typeof edge === "string" && edge.trim() === edge && edge.length > 0, "边名需要是非空字符串。");
+      if (!occurrences.has(edge)) occurrences.set(edge, []);
+      occurrences.get(edge).push([f, s]);
+    });
+  });
+  const edges = naturalSort(occurrences.keys());
+  const index = new Map(edges.map((e, i) => [e, i]));
+  const vertices = new DisjointSets(3 * faces.length);
+  const components = new DisjointSets(faces.length);
+  for (const [edge, pair] of occurrences) {
+    requireValue(pair.length === 2, `边 ${edge} 必须恰好出现两次。`);
+    const [[f, s], [g, t]] = pair;
+    vertices.join(3 * f + s, 3 * g + (t + 1) % 3);
+    vertices.join(3 * f + (s + 1) % 3, 3 * g + t);
+    components.join(f, g);
+  }
+  requireValue(faces.every((_, f) => components.find(f) === components.find(0)), "请输入连通曲面的三角剖分。");
+  const vertexIndex = new Map();
+  const corners = faces.map((_, f) => [0, 1, 2].map(s => {
+    const root = vertices.find(3 * f + s);
+    if (!vertexIndex.has(root)) vertexIndex.set(root, vertexIndex.size);
+    return vertexIndex.get(root);
+  }));
+  const p = vertexIndex.size;
+  const g = (2 - p + edges.length - faces.length) / 2;
+  requireValue(Number.isInteger(g) && g >= 0 && 2 * g - 2 + p > 0, "该剖分需要给出负欧拉示性数的有向穿孔曲面。");
+  const endCounts = Array.from({length: p}, () => edges.map(() => 0));
+  const endpoints = edges.map((edge, i) => {
+    const [[f, s]] = occurrences.get(edge);
+    const ends = [corners[f][s], corners[f][(s + 1) % 3]];
+    for (const v of ends) endCounts[v][i]++;
+    return ends;
+  });
+  const sigma = edges.map(() => edges.map(() => 0));
+  for (const face of faces) {
+    for (let s = 0; s < 3; s++) {
+      const i = index.get(face[s]);
+      const j = index.get(face[(s + 1) % 3]);
+      sigma[i][j]++;
+      sigma[j][i]--;
+    }
+  }
+  return {faces, edges, index, occurrences, corners, g, p, endCounts, endpoints, sigma, blocks: 3 * g + p - 3};
+}
+
+function permutationMapping(before, mapping, label) {
+  const names = before.edges.map(edge => Object.hasOwn(mapping, edge) ? mapping[edge] : edge);
+  requireValue(Object.keys(mapping).every(edge => before.index.has(edge)), `${label} 包含未知的边。`);
+  requireValue(names.every(name => typeof name === "string" && name.length), `${label} 的目标边名须为字符串。`);
+  requireValue(new Set(names).size === names.length, `${label} 必须一一对应。`);
+  return new Map(before.edges.map((edge, j) => [edge, names[j]]));
+}
+
+function flipMove(before, diagonal, caption) {
+  requireValue(before.index.has(diagonal), `找不到要翻的边 ${diagonal}。`);
+  const [[f, r], [g, s]] = before.occurrences.get(diagonal);
+  requireValue(f !== g, `边 ${diagonal} 的两侧属于同一个三角形，无法作对角交换。`);
+  const [, minus1, plus1] = rotate(before.faces[f], r);
+  const [, minus2, plus2] = rotate(before.faces[g], s);
+  const faces = before.faces.slice();
+  faces[f] = [diagonal, plus1, minus2];
+  faces[g] = [diagonal, plus2, minus1];
+  const after = triangulation(faces);
+  const oldPunctures = [];
+  const assign = (triangle, slots) => slots.forEach((v, i) => {
+    const newIndex = after.corners[triangle][i];
+    requireValue(oldPunctures[newIndex] === undefined || oldPunctures[newIndex] === v, "翻边前后的穿孔对应不一致。");
+    oldPunctures[newIndex] = v;
+  });
+  const [a, b, c] = rotate(before.corners[f], r);
+  const [, , d] = rotate(before.corners[g], s);
+  for (let i = 0; i < faces.length; i++) {
+    if (i !== f && i !== g) assign(i, before.corners[i]);
+  }
+  assign(f, [d, c, a]);
+  assign(g, [c, d, b]);
+  requireValue(after.p === before.p && new Set(oldPunctures).size === before.p, "翻边改变了曲面的拓扑类型。");
+  return {
+    kind: "flip", label: caption ?? `翻 ${diagonal}`, diagonal, before, after,
+    faces: [f, g], rotations: [r, s],
+    plus: [plus1, plus2], minus: [minus1, minus2], oldPunctures
+  };
+}
+
+function relabelMove(before, mapping, caption) {
+  const names = permutationMapping(before, mapping, "relabel");
+  const after = triangulation(before.faces.map(face => face.map(edge => names.get(edge))));
+  return {
+    kind: "relabel", label: caption ?? "重标记", before, after,
+    newFromOld: names, oldFromNew: new Map([...names].map(([old, next]) => [next, old])),
+    oldPunctures: after.endCounts.map((_, i) => i)
+  };
+}
+
+function closingIdentification(initial, terminal, config) {
+  const images = permutationMapping(initial, config.glue ?? {}, "glue");
+  requireValue([...images.values()].every(edge => terminal.index.has(edge)), "glue 需要把初始边映到末端边。");
+  const taken = new Set();
+  const prescribed = config.faceMap;
+  requireValue(prescribed === undefined || (Array.isArray(prescribed) && prescribed.length === initial.faces.length),
+    "faceMap 需要为每个初始三角形指定 [末端三角形编号, 顺时针偏移]。");
+  const faceMatches = initial.faces.map((row, f) => {
+    const expected = row.map(edge => images.get(edge));
+    let candidates = [];
+    terminal.faces.forEach((face, g) => {
+      if (taken.has(g)) return;
+      for (let s = 0; s < 3; s++) {
+        if (expected.every((edge, i) => edge === face[(s + i) % 3])) candidates.push([g, s]);
+      }
+    });
+    if (prescribed) {
+      requireValue(Array.isArray(prescribed[f]) && prescribed[f].length === 2, "faceMap 中每项需要两个整数。");
+      candidates = candidates.filter(([face, shift]) => face === prescribed[f][0] && shift === prescribed[f][1]);
+    }
+    requireValue(candidates.length > 0, `初始三角形 ${f} 没有匹配的末端三角形，请检查 glue 或 faceMap。`);
+    const [face, shift] = candidates[0];
+    taken.add(face);
+    return {face, shift};
+  });
+  const finalPuncture = [];
+  faceMatches.forEach(({face, shift}, f) => {
+    rotate(terminal.corners[face], shift).forEach((target, i) => {
+      const from = initial.corners[f][i];
+      requireValue(finalPuncture[from] === undefined || finalPuncture[from] === target, "首尾粘合的穿孔对应不一致。");
+      finalPuncture[from] = target;
+    });
+  });
+  requireValue(new Set(finalPuncture).size === terminal.p, "首尾粘合须在穿孔之间给出双射。");
+  return {images, faceMatches, finalPuncture};
+}
+
+function torusInput(word) {
+  requireValue(typeof word === "string", "请输入由 L、R 组成的字。");
+  const letters = word.toUpperCase().replace(/\s/g, "");
+  requireValue(/^[LR]+$/.test(letters), "请输入由 L、R 组成的字，例如 LR 或 LLR。");
+  requireValue(letters.includes("L") && letters.includes("R"), "此模式需要同时含 L 和 R 的字，给出双曲型单值映射。");
+  const moves = [...letters].map(letter => letter === "L"
+    ? {flip: "y", relabel: {x: "y", y: "x"}, label: "L"}
+    : {flip: "z", relabel: {x: "z", y: "y", z: "x"}, label: "R"});
+  return {name: letters === "LR" ? "八字结补空间" : `映射环面 ${letters}`, triangles: [["x", "y", "z"], ["x", "y", "z"]], moves, word: letters};
+}
+
+function makeSweep(config) {
+  requireValue(config && typeof config === "object" && !Array.isArray(config), "输入需要是一个 JSON 对象。");
+  const initial = triangulation(config.triangles);
+  const moves = [];
+  const displays = [];
+  let current = initial;
+  let punctures = initial.endCounts.map((_, i) => i);
+  requireValue(Array.isArray(config.moves), "moves 需要是数组。");
+  for (const entry of config.moves) {
+    const move = typeof entry === "string" ? {flip: entry} : entry;
+    requireValue(move && typeof move === "object" && (move.flip !== undefined || move.relabel),
+      "每一步须提供 flip 或 relabel。");
+    const display = {label: move.label, start: moves.length};
+    if (move.flip !== undefined) {
+      const flip = flipMove(current, move.flip, move.label);
+      moves.push(flip);
+      current = flip.after;
+      punctures = flip.oldPunctures.map(i => punctures[i]);
+      display.flip = flip;
+    }
+    if (move.relabel) {
+      const relabel = relabelMove(current, move.relabel, move.label ? `${move.label} · 重标记` : undefined);
+      moves.push(relabel);
+      current = relabel.after;
+      display.relabel = relabel;
+    }
+    display.end = moves.length;
+    display.label ??= display.flip?.label ?? display.relabel.label;
+    displays.push(display);
+  }
+  const closing = closingIdentification(initial, current, config);
+  const punctureMap = closing.finalPuncture.map(i => punctures[i]);
+  return {initial, terminal: current, moves, displays, closing, punctureMap, word: config.word, name: config.name ?? "自定义曲面"};
+}
+
+function countsOf(move, edge) {
+  return [move.plus.filter(i => i === edge).length, move.minus.filter(i => i === edge).length];
+}
+
+// Applying the same identity in logarithms retains the central puncture values at every root of unity.
+function nextLogs(move, logs, shape) {
+  const get = edge => logs[move.before.index.get(edge)];
+  if (move.kind === "relabel") return move.after.edges.map(edge => get(move.oldFromNew.get(edge)));
+  let diagonal = get(move.diagonal);
+  if (shape) {
+    // When the geometric solution gives the diagonal directly, use it to prevent amplification of
+    // small rounding errors in long sweeps. Keep the logarithm branch carried by the sweep.
+    const fromShape = log(scale(inv(shape), -1));
+    requireValue(relative(exp(diagonal), exp(fromShape)) < 1e-7, `翻边 ${move.diagonal} 的周期边权与形状不相容。`);
+    diagonal = add(fromShape, [0, TAU * Math.round((diagonal[1] - fromShape[1]) / TAU)]);
+  }
+  const factor = add(ONE, exp(diagonal));
+  requireValue(abs(factor) > 1e-13 && finite(factor), `翻边 ${move.diagonal} 的权重过于接近 −1 或超出数值范围。`);
+  const v = log(factor);
+  return move.after.edges.map(edge => {
+    if (edge === move.diagonal) return scale(diagonal, -1);
+    const [plus, minus] = countsOf(move, edge);
+    return add(get(edge), add(scale(v, plus - minus), scale(diagonal, minus)));
+  });
+}
+
+function logSweep(sweep, startLogs, shapes) {
+  const rows = [startLogs];
+  let flip = 0;
+  for (const move of sweep.moves) rows.push(nextLogs(move, rows.at(-1), move.kind === "flip" ? shapes?.[flip++] : undefined));
+  return rows;
+}
+
+function getInitialWeights(sweep, input) {
+  requireValue(input && typeof input === "object", "weights 需要提供初始剖分的每条复边权。");
+  return sweep.initial.edges.map(edge => {
+    requireValue(Object.hasOwn(input, edge), `weights 缺少边 ${edge}。`);
+    const value = complexValue(input[edge], `边 ${edge}`);
+    requireValue(abs(value) > 0, `边 ${edge} 的权重必须非零。`);
+    return value;
+  });
+}
+
+function endLogs(sweep, rows) {
+  return sweep.initial.edges.map(edge => rows.at(-1)[sweep.terminal.index.get(sweep.closing.images.get(edge))]);
+}
+
+function closureError(sweep, rows) {
+  const end = endLogs(sweep, rows);
+  return Math.max(0, ...rows[0].map((z, i) => relative(exp(z), exp(end[i]))));
+}
+
+function punctureSums(tri, logs) {
+  return tri.endCounts.map(counts => counts.reduce((sum, count, e) => add(sum, scale(logs[e], count)), [0, 0]));
+}
+
+// A triangle with sides ab, bc, ca yields 2e_a = ab - bc + ca in the unsigned incidence lattice.
+function punctureLattice(tri) {
+  const terms = tri.edges.map(() => 0);
+  const anchor = tri.corners[0][0];
+  tri.faces[0].forEach((edge, side) => { terms[tri.index.get(edge)] += side === 1 ? -1 : 1; });
+  const lifts = [];
+  lifts[anchor] = terms;
+  const queue = [anchor];
+  for (const v of queue) {
+    tri.endpoints.forEach(([a, b], i) => {
+      if (a !== v && b !== v) return;
+      const w = a === v ? b : a;
+      if (lifts[w]) return;
+      lifts[w] = lifts[v].map(t => -t);
+      lifts[w][i] += 2;
+      queue.push(w);
+    });
+  }
+  return lifts;
+}
+
+// Each edge equivalence class collects the shape at its six possible tetrahedron occurrences.
+// Shape indices 0, 1 and 2 refer to z, 1/(1-z) and 1-1/z respectively.
+function layerTetrahedra(sweep) {
+  const n = sweep.initial.edges.length;
+  const seams = new DisjointSets(n);
+  let edgeIds = new Map(sweep.initial.edges.map((edge, i) => [edge, i]));
+  const activeFaces = sweep.initial.faces.map((_, f) => ({cut: f}));
+  const bottom = [];
+  const facePairs = [];
+  const tets = [];
+  const vertexPairs = (source, target) => {
+    facePairs.push({a: source.tet, b: target.tet, from: source.vertices, to: target.vertices});
+  };
+  for (const move of sweep.moves) {
+    if (move.kind === "relabel") {
+      edgeIds = new Map([...edgeIds].map(([edge, id]) => [move.newFromOld.get(edge), id]));
+      continue;
+    }
+    const oldId = edgeIds.get(move.diagonal);
+    const newId = seams.insert();
+    const tet = tets.length;
+    tets.push({
+      oldId, newId, plus: move.plus.map(edge => edgeIds.get(edge)), minus: move.minus.map(edge => edgeIds.get(edge)),
+      diagonal: move.diagonal, move
+    });
+    const [f, g] = move.faces;
+    const consume = (index, shift, vertices, replacement) => {
+      const source = activeFaces[index];
+      const target = {tet, vertices: rotate(vertices, (3 - shift) % 3)};
+      if (source.cut !== undefined) bottom[source.cut] = target;
+      else vertexPairs(source, target);
+      activeFaces[index] = {tet, vertices: replacement};
+    };
+    consume(f, move.rotations[0], [0, 1, 2], [3, 2, 0]);
+    consume(g, move.rotations[1], [1, 0, 3], [2, 3, 1]);
+    edgeIds.set(move.diagonal, newId);
+  }
+  requireValue(tets.length > 0, "该翻边序列没有四面体。");
+  for (const [edge, image] of sweep.closing.images) seams.join(sweep.initial.index.get(edge), edgeIds.get(image));
+
+  const topForCut = f => {
+    let offset = 0;
+    for (let k = 0; k <= activeFaces.length; k++) {
+      const {face, shift} = sweep.closing.faceMatches[f];
+      const source = activeFaces[face];
+      offset = (offset + shift) % 3;
+      if (source.cut === undefined) return {tet: source.tet, vertices: rotate(source.vertices, offset)};
+      f = source.cut;
+    }
+    throw new Error("有三角形沿首尾粘合循环且从未进入翻边四面体。此序列无法直接用于正形状几何求解。");
+  };
+  activeFaces.forEach((_, f) => {
+    const top = topForCut(f);
+    if (bottom[f]) vertexPairs(top, bottom[f]);
+  });
+  requireValue(facePairs.length === 2 * tets.length, "四面体面的配对不完整。");
+  const classes = new Map();
+  for (let e = 0; e < seams.parent.length; e++) classes.set(seams.find(e), []);
+  tets.forEach((tet, i) => {
+    for (const [shape, ids] of [[0, [tet.oldId, tet.newId]], [1, tet.minus], [2, tet.plus]]) {
+      for (const e of ids) classes.get(seams.find(e)).push([i, shape]);
+    }
+  });
+  const edgeClasses = [...classes.values()];
+  requireValue(edgeClasses.every(row => row.length), "有三维边从未进入翻边四面体。");
+  return {tets, edgeClasses, facePairs};
+}
+
+function shapeWeights(sweep, shapes) {
+  let slots = new Map(sweep.initial.edges.map((edge, index) => [edge, {index, factor: ONE}]));
+  const weights = [];
+  let k = 0;
+  for (const move of sweep.moves) {
+    if (move.kind === "relabel") {
+      slots = new Map([...slots].map(([edge, value]) => [move.newFromOld.get(edge), value]));
+      continue;
+    }
+    const z = shapes[k++];
+    const diagonal = slots.get(move.diagonal);
+    const fromShape = scale(inv(z), -1);
+    const initial = div(fromShape, diagonal.factor);
+    if (diagonal.index === undefined) {
+      requireValue(relative(initial, diagonal.value) < 1e-7, "形状与翻边边权不相容。");
+    } else {
+      weights[diagonal.index] = initial;
+    }
+    slots.set(move.diagonal, {value: scale(z, -1), factor: ONE});
+    const zPrime = inv(sub(ONE, z));
+    const zSecond = sub(ONE, inv(z));
+    for (const [pair, factor] of [[move.plus, zSecond], [move.minus, zPrime]]) {
+      for (const edge of pair) {
+        const slot = slots.get(edge);
+        slot.factor = mul(slot.factor, factor);
+      }
+    }
+  }
+  const visit = new Set();
+  function resolve(index) {
+    if (weights[index]) return weights[index];
+    requireValue(!visit.has(index), "有边在首尾粘合后从未被翻动，无法从四面体形状求其权重。");
+    visit.add(index);
+    const last = slots.get(sweep.closing.images.get(sweep.initial.edges[index]));
+    const value = mul(last.factor, last.value ?? resolve(last.index));
+    visit.delete(index);
+    weights[index] = value;
+    return value;
+  }
+  return sweep.initial.edges.map((_, i) => resolve(i));
+}
+
+// geometry.mjs
+const shapeTriplet = z => [z, inv(sub(ONE, z)), sub(ONE, inv(z))];
+
+function cuspCoordinates(z) {
+  // Vertex order: A = infinity, B = 0, C = z, D = 1.
+  const ideal = [null, [0, 0], z, ONE];
+  return ideal.map((x, v) => ideal.map((y, j) => {
+    if (j === v) return null;
+    if (v === 0) return y;
+    return j === 0 ? [0, 0] : inv(sub(y, x));
+  }));
+}
+
+function cuspConstraints(layers) {
+  const size = 4 * layers.tets.length;
+  const graph = Array.from({length: size}, () => []);
+  const all = [];
+  for (const {a, b, from, to} of layers.facePairs) {
+    for (let v = 0; v < 3; v++) {
+      const i = (v + 1) % 3, j = (v + 2) % 3;
+      const entry = {left: 4 * a + from[v], right: 4 * b + to[v], a, b, from, to, v, i, j};
+      all.push(entry);
+      graph[entry.left].push([entry.right, entry, 1]);
+      graph[entry.right].push([entry.left, entry, -1]);
+    }
+  }
+  const visited = new Set();
+  const forest = [];
+  const treeEdges = new Set();
+  for (let root = 0; root < size; root++) {
+    if (visited.has(root)) continue;
+    visited.add(root);
+    const queue = [root];
+    for (const parent of queue) {
+      for (const [child, entry, sign] of graph[parent]) {
+        if (visited.has(child)) continue;
+        forest.push({parent, child, entry, sign});
+        treeEdges.add(entry);
+        queue.push(child);
+        visited.add(child);
+      }
+    }
+  }
+  return {forest, cycles: all.filter(entry => !treeEdges.has(entry))};
+}
+
+function geometricResidual(layers) {
+  const {forest, cycles} = cuspConstraints(layers);
+  return function evaluateShapes(shapes) {
+    const logs = shapes.map(z => shapeTriplet(z).map(w => [Math.log(abs(w)), arg(w)]));
+    const edgeRows = layers.edgeClasses.map(occurrences => {
+      const sum = occurrences.reduce((value, [k, t]) => add(value, logs[k][t]), [0, -TAU]);
+      return sum;
+    });
+    const positions = shapes.map(cuspCoordinates);
+    const lengthRatio = ({a, b, from, to, v, i, j}) => {
+      const left = positions[a][from[v]];
+      const right = positions[b][to[v]];
+      const ratio = Math.log(abs(sub(left[from[i]], left[from[j]]))) -
+        Math.log(abs(sub(right[to[i]], right[to[j]])));
+      return ratio;
+    };
+    const scales = new Float64Array(4 * layers.tets.length);
+    for (const {parent, child, entry, sign} of forest) {
+      scales[child] = scales[parent] + sign * lengthRatio(entry);
+    }
+    const cuspRows = cycles.map(entry => scales[entry.right] - scales[entry.left] - lengthRatio(entry));
+    return {edgeRows, cuspRows, vector: [...edgeRows.flat(), ...cuspRows]};
+  };
+}
+
+function solveRealSystem(rows, rhs) {
+  const n = rhs.length;
+  for (let k = 0; k < n; k++) {
+    let pivot = k;
+    for (let i = k + 1; i < n; i++) if (Math.abs(rows[i][k]) > Math.abs(rows[pivot][k])) pivot = i;
+    if (Math.abs(rows[pivot][k]) < 1e-20) return null;
+    [rows[k], rows[pivot]] = [rows[pivot], rows[k]];
+    [rhs[k], rhs[pivot]] = [rhs[pivot], rhs[k]];
+    for (let i = k + 1; i < n; i++) {
+      const ratio = rows[i][k] / rows[k][k];
+      for (let j = k + 1; j < n; j++) rows[i][j] -= ratio * rows[k][j];
+      rhs[i] -= ratio * rhs[k];
+    }
+  }
+  const solution = new Float64Array(n);
+  for (let i = n - 1; i >= 0; i--) {
+    let value = rhs[i];
+    for (let j = i + 1; j < n; j++) value -= rows[i][j] * solution[j];
+    solution[i] = value / rows[i][i];
+  }
+  return solution;
+}
+
+function squaredNorm(values) {
+  return values.reduce((sum, a) => sum + a * a, 0);
+}
+
+function fitShapes(start, evaluate) {
+  let parameters = start.flatMap(([x, y]) => [x, Math.log(y)]);
+  const decode = values => start.map((_, k) => [values[2 * k], Math.exp(values[2 * k + 1])]);
+  const residual = values => evaluate(decode(values)).vector;
+  const n = parameters.length;
+  let error = residual(parameters);
+  let damping = 1e-3;
+  for (let step = 0; step < 100 && maxAbs(error) > 1e-12; step++) {
+    const columns = parameters.map((x, j) => {
+      const h = 2e-6 * Math.max(1, Math.abs(x));
+      const moved = parameters.slice();
+      moved[j] = x + h;
+      const plus = residual(moved);
+      moved[j] = x - h;
+      const minus = residual(moved);
+      return plus.map((v, i) => (v - minus[i]) / (2 * h));
+    });
+    const normal = columns.map(a => columns.map(b => a.reduce((sum, v, i) => sum + v * b[i], 0)));
+    const rhs = columns.map(a => a.reduce((sum, v, i) => sum - v * error[i], 0));
+    for (let j = 0; j < n; j++) normal[j][j] += damping * Math.max(normal[j][j], 1);
+    const direction = solveRealSystem(normal, rhs);
+    if (!direction) break;
+    const next = parameters.map((x, i) => x + direction[i]);
+    const newError = residual(next);
+    if (squaredNorm(newError) < squaredNorm(error)) {
+      parameters = next;
+      error = newError;
+      damping = Math.max(1e-12, damping / 3);
+    } else {
+      damping *= 8;
+      if (damping > 1e12) break;
+    }
+  }
+  return {shapes: decode(parameters), error: maxAbs(error)};
+}
+
+const GAUSS_X = [0.09501250983763744, 0.2816035507792589, 0.4580167776572274, 0.6178762444026438,
+  0.755404408355003, 0.8656312023878318, 0.9445750230732326, 0.9894009349916499];
+const GAUSS_W = [0.1894506104550685, 0.1826034150449236, 0.16915651939500254, 0.14959598881657673,
+  0.12462897125553387, 0.09515851168249278, 0.06225352393864789, 0.027152459411754095];
+
+function lobachevsky(angle) {
+  if (angle > Math.PI / 2) return -lobachevsky(Math.PI - angle);
+  if (angle <= 0) return 0;
+  const half = angle / 2;
+  const integrand = t => Math.log(Math.sin(t) / t);
+  const integral = GAUSS_X.reduce((sum, x, i) => sum + GAUSS_W[i] *
+    (integrand(half * (1 - x)) + integrand(half * (1 + x))), 0) * half;
+  return angle * (1 - Math.log(2 * angle)) - integral;
+}
+
+function idealTetrahedron(z) {
+  const angles = shapeTriplet(z).map(arg);
+  return {shape: z, angles, volume: angles.reduce((sum, angle) => sum + lobachevsky(angle), 0)};
+}
+
+function calculateGeometry(sweep, prescribedShapes, layers = layerTetrahedra(sweep)) {
+  const evaluate = geometricResidual(layers);
+  let shapes = prescribedShapes;
+  if (!shapes) {
+    const regular = layers.tets.map(() => [0.5, Math.sqrt(3) / 2]);
+    let solution = fitShapes(regular, evaluate);
+    if (!(solution.error < 1e-8)) {
+      for (const [x, y] of [[0.25, 0.5], [0.75, 0.5], [0.5, 1.4]]) {
+        const candidate = fitShapes(regular.map(() => [x, y]), evaluate);
+        if (candidate.error < solution.error || !Number.isFinite(solution.error)) solution = candidate;
+        if (solution.error < 1e-8) break;
+      }
+    }
+    shapes = solution.shapes;
+  }
+  requireValue(shapes.length === layers.tets.length && shapes.every(z => z[1] > 0 && z.every(Number.isFinite)),
+    "需要为每次翻边提供一个位于上半平面的四面体形状。");
+  const {edgeRows, cuspRows, vector} = evaluate(shapes);
+  const error = maxAbs(vector);
+  requireValue(error < 1e-8, `正形状的边粘合或尖点完备性方程未通过（最大残差 ${error.toExponential(2)}）。`);
+  const tetrahedra = shapes.map(idealTetrahedron);
+  return {
+    volume: tetrahedra.reduce((sum, tet) => sum + tet.volume, 0),
+    shapes, tetrahedra, edgeResidual: maxAbs(edgeRows.flat()), cuspResidual: maxAbs(cuspRows),
+    edgeAngles: edgeRows.map(row => TAU + row[1])
+  };
+}
+
+// matrix.mjs
+function matrix(n) {
+  return {n, re: new Float64Array(n * n), im: new Float64Array(n * n)};
+}
+
+function identity(n) {
+  const result = matrix(n);
+  for (let i = 0; i < n; i++) result.re[i * (n + 1)] = 1;
+  return result;
+}
+
+function monomialMatrix({rows, re, im}) {
+  const n = rows.length;
+  const out = matrix(n);
+  for (let j = 0; j < n; j++) {
+    const i = rows[j] * n + j;
+    out.re[i] = re[j];
+    out.im[i] = im[j];
+  }
+  return out;
+}
+
+function matScale(a, [re, im]) {
+  const out = matrix(a.n);
+  for (let k = 0; k < a.re.length; k++) {
+    out.re[k] = a.re[k] * re - a.im[k] * im;
+    out.im[k] = a.re[k] * im + a.im[k] * re;
+  }
+  return out;
+}
+
+function matAdd(a, b) {
+  const out = matrix(a.n);
+  for (let k = 0; k < a.re.length; k++) {
+    out.re[k] = a.re[k] + b.re[k];
+    out.im[k] = a.im[k] + b.im[k];
+  }
+  return out;
+}
+
+function matMultiply(a, b) {
+  const n = a.n;
+  const out = matrix(n);
+  for (let i = 0; i < n; i++) {
+    const row = i * n;
+    for (let k = 0; k < n; k++) {
+      const ar = a.re[row + k], ai = a.im[row + k];
+      if (!ar && !ai) continue;
+      const base = k * n;
+      for (let j = 0; j < n; j++) {
+        const br = b.re[base + j], bi = b.im[base + j];
+        out.re[row + j] += ar * br - ai * bi;
+        out.im[row + j] += ar * bi + ai * br;
+      }
+    }
+  }
+  return out;
+}
+
+function matLeftMonomial(a, b) {
+  const n = b.n;
+  const out = matrix(n);
+  for (let i = 0; i < n; i++) {
+    const row = a.rows[i] * n;
+    const ar = a.re[i], ai = a.im[i];
+    for (let j = 0; j < n; j++) {
+      const br = b.re[i * n + j], bi = b.im[i * n + j];
+      out.re[row + j] = ar * br - ai * bi;
+      out.im[row + j] = ar * bi + ai * br;
+    }
+  }
+  return out;
+}
+
+function matRightMonomial(a, b) {
+  const n = a.n;
+  const out = matrix(n);
+  for (let j = 0; j < n; j++) {
+    const br = b.re[j], bi = b.im[j], k = b.rows[j];
+    for (let i = 0; i < n; i++) {
+      const row = i * n;
+      const ar = a.re[row + k], ai = a.im[row + k];
+      out.re[row + j] = ar * br - ai * bi;
+      out.im[row + j] = ar * bi + ai * br;
+    }
+  }
+  return out;
+}
+
+function matVector(a, v) {
+  const n = a.n;
+  const out = {re: new Float64Array(n), im: new Float64Array(n)};
+  for (let i = 0; i < n; i++) {
+    const row = i * n;
+    let re = 0, im = 0;
+    for (let j = 0; j < n; j++) {
+      re += a.re[row + j] * v.re[j] - a.im[row + j] * v.im[j];
+      im += a.re[row + j] * v.im[j] + a.im[row + j] * v.re[j];
+    }
+    out.re[i] = re;
+    out.im[i] = im;
+  }
+  return out;
+}
+
+function matLU(a) {
+  const n = a.n, re = a.re.slice(), im = a.im.slice();
+  const rows = Int32Array.from({length: n}, (_, i) => i);
+  let logDet = 0;
+  for (let k = 0; k < n; k++) {
+    let pivot = k, best = 0;
+    for (let i = k; i < n; i++) {
+      const index = i * n + k;
+      const size = re[index] ** 2 + im[index] ** 2;
+      if (size > best) {
+        best = size;
+        pivot = i;
+      }
+    }
+    requireValue(best > 0 && Number.isFinite(best), "线性代数遇到奇异或超出数值范围的矩阵。");
+    if (pivot !== k) {
+      for (let j = 0; j < n; j++) {
+        const a = k * n + j, b = pivot * n + j;
+        [re[a], re[b]] = [re[b], re[a]];
+        [im[a], im[b]] = [im[b], im[a]];
+      }
+      [rows[k], rows[pivot]] = [rows[pivot], rows[k]];
+    }
+    logDet += 0.5 * Math.log(best);
+    const base = k * n;
+    const pr = re[base + k] / best, pi = -im[base + k] / best;
+    for (let i = k + 1; i < n; i++) {
+      const row = i * n;
+      const rr = re[row + k] * pr - im[row + k] * pi;
+      const ri = re[row + k] * pi + im[row + k] * pr;
+      re[row + k] = rr;
+      im[row + k] = ri;
+      if (!rr && !ri) continue;
+      for (let j = k + 1; j < n; j++) {
+        re[row + j] -= re[base + j] * rr - im[base + j] * ri;
+        im[row + j] -= re[base + j] * ri + im[base + j] * rr;
+      }
+    }
+  }
+  return {re, im, rows, logDet};
+}
+
+const matLogDet = a => matLU(a).logDet;
+
+function matInverse(a) {
+  const n = a.n;
+  const {re, im, rows} = matLU(a);
+  const out = matrix(n);
+  const x = new Float64Array(n), y = new Float64Array(n);
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      let r = rows[i] === j ? 1 : 0, m = 0;
+      const row = i * n;
+      for (let k = 0; k < i; k++) {
+        r -= re[row + k] * x[k] - im[row + k] * y[k];
+        m -= re[row + k] * y[k] + im[row + k] * x[k];
+      }
+      x[i] = r;
+      y[i] = m;
+    }
+    for (let i = n - 1; i >= 0; i--) {
+      let r = x[i], m = y[i];
+      const row = i * n;
+      for (let k = i + 1; k < n; k++) {
+        r -= re[row + k] * x[k] - im[row + k] * y[k];
+        m -= re[row + k] * y[k] + im[row + k] * x[k];
+      }
+      const dr = re[row + i], di = im[row + i];
+      const norm = dr * dr + di * di;
+      x[i] = (r * dr + m * di) / norm;
+      y[i] = (m * dr - r * di) / norm;
+      out.re[row + j] = x[i];
+      out.im[row + j] = y[i];
+    }
+  }
+  return out;
+}
+
+function matPower(a, power) {
+  if (power === 1) return a;
+  let result = identity(a.n);
+  let base = power < 0 ? matInverse(a) : a;
+  for (let k = Math.abs(power); k; k = Math.floor(k / 2)) {
+    if (k % 2) result = matMultiply(result, base);
+    if (k > 1) base = matMultiply(base, base);
+  }
+  return result;
+}
+
+function matAveragePowers(a, terms) {
+  function powerSum(k) {
+    if (k === 1) return [a, identity(a.n)];
+    const [p, s] = powerSum(Math.floor(k / 2));
+    const pp = matMultiply(p, p);
+    const ss = matAdd(s, matMultiply(p, s));
+    return k % 2 ? [matMultiply(pp, a), matAdd(ss, pp)] : [pp, ss];
+  }
+  return matScale(powerSum(terms)[1], [1 / terms, 0]);
+}
+
+function matRelativeError(a, b) {
+  let difference = 0, reference = 0;
+  for (let i = 0; i < a.re.length; i++) {
+    difference = Math.max(difference, Math.hypot(a.re[i] - b.re[i], a.im[i] - b.im[i]));
+    reference = Math.max(reference, Math.hypot(a.re[i], a.im[i]), Math.hypot(b.re[i], b.im[i]));
+  }
+  return difference / Math.max(reference, Number.MIN_VALUE);
+}
+
+function matTrace(a) {
+  const diagonal = Array.from({length: a.n}, (_, i) => [a.re[i * (a.n + 1)], a.im[i * (a.n + 1)]]);
+  return complexSum(diagonal);
+}
+
+// chekhov-fock.mjs
+// Integral congruence elimination: the columns of U give a Weyl basis for the quantum torus.
+function blockBasis(sigma) {
+  const size = sigma.length;
+  const B = sigma.map(row => row.slice());
+  const U = B.map((_, j) => B.map((_, k) => Number(j === k)));
+  const inverse = U.map(row => row.slice());
+  const blocks = [];
+  function swap(i, j) {
+    if (i === j) return;
+    [B[i], B[j]] = [B[j], B[i]];
+    [U[i], U[j]] = [U[j], U[i]];
+    for (const row of B) [row[i], row[j]] = [row[j], row[i]];
+    [inverse[i], inverse[j]] = [inverse[j], inverse[i]];
+  }
+  function addColumn(to, from, multiple) {
+    if (!multiple) return;
+    for (let i = 0; i < size; i++) {
+      U[to][i] += multiple * U[from][i];
+      inverse[from][i] -= multiple * inverse[to][i];
+      B[i][to] += multiple * B[i][from];
+    }
+    for (let i = 0; i < size; i++) B[to][i] += multiple * B[from][i];
+  }
+  function findPivot(start) {
+    let pivot = null;
+    for (let i = start; i < size; i++) {
+      for (let j = i + 1; j < size; j++) {
+        if (B[i][j] && (!pivot || Math.abs(B[i][j]) < Math.abs(B[pivot[0]][pivot[1]]))) pivot = [i, j];
+      }
+    }
+    return pivot;
+  }
+  for (let k = 0; k + 1 < size; k += 2) {
+    let pivot = findPivot(k);
+    if (!pivot) break;
+    while (true) {
+      const [i, j] = pivot;
+      swap(i, k);
+      swap(j, k + 1);
+      if (B[k][k + 1] < 0) swap(k, k + 1);
+      const d = B[k][k + 1];
+      for (let j = k + 2; j < size; j++) {
+        addColumn(j, k + 1, -Math.trunc(B[k][j] / d));
+        addColumn(j, k, Math.trunc(B[k + 1][j] / d));
+      }
+      const residual = B[k].some((v, j) => j >= k + 2 && v) || B[k + 1].some((v, j) => j >= k + 2 && v);
+      if (residual) {
+        pivot = findPivot(k);
+        continue;
+      }
+      let other = -1;
+      for (let i = k + 2; i < size && other === -1; i++) {
+        if (B[i].some((v, j) => j > i && v % d)) other = i;
+      }
+      if (other === -1) {
+        blocks.push(d);
+        break;
+      }
+      addColumn(k, other, 1);
+      pivot = [k, k + 1];
+    }
+  }
+  return {U, inverse, blocks, B};
+}
+
+function vectorDot(a, b) {
+  return a.reduce((sum, x, j) => sum + x * b[j], 0);
+}
+
+function weightedLog(coefficients, logs) {
+  return [0, 1].map(component => coefficients.reduce((sum, x, j) => sum + x * logs[j][component], 0));
+}
+
+function correctPunctures(tri, principal, desired, n) {
+  const current = punctureSums(tri, principal);
+  const turns = desired.map((z, v) => {
+    const diff = sub(z, current[v]);
+    const k = Math.round(diff[1] / TAU);
+    requireValue(abs(sub(diff, [0, k * TAU])) < 1e-7, `穿孔 ${v} 的对数与经典边权不相容。`);
+    return k;
+  });
+  const lifts = punctureLattice(tri);
+  const half = (n + 1) / 2;
+  return principal.map(([re, im], j) => {
+    const shift = mod(half * turns.reduce((sum, k, v) => sum + lifts[v][j] * k, 0), n);
+    return [re, im + TAU * (shift > n / 2 ? shift - n : shift)];
+  });
+}
+
+function asDigits(index, n, rank) {
+  return Array.from({length: rank}, (_, k) => Math.floor(index / n ** k) % n);
+}
+
+function standardRepresentation(tri, logs, n, basis) {
+  const dimension = n ** basis.blocks.length;
+  const indices = Array.from({length: dimension}, (_, j) => asDigits(j, n, basis.blocks.length));
+  const rep = {tri, logs, n, basis, dimension, indices};
+  rep.generators = tri.edges.map((_, edge) => weylMonomial(rep, tri.edges.map((_, i) => Number(i === edge))));
+  return rep;
+}
+
+function weylMonomial(rep, powers, additionalLog = [0, 0]) {
+  const {basis, dimension, indices, n, logs} = rep;
+  const rows = new Int32Array(dimension), re = new Float64Array(dimension), im = new Float64Array(dimension);
+  const amplitude = exp(scale(add(weightedLog(powers, logs), additionalLog), 1 / n));
+  const coordinates = basis.inverse.map(row => vectorDot(row, powers));
+  indices.forEach((digit, j) => {
+    let row = 0, phase = 0;
+    basis.blocks.forEach((d, b) => {
+      const a = coordinates[2 * b], s = coordinates[2 * b + 1];
+      row += mod(digit[b] + s, n) * n ** b;
+      phase += d * a * (2 * digit[b] + s);
+    });
+    rows[j] = row;
+    [re[j], im[j]] = mul(amplitude, rootPhase(phase, n));
+  });
+  return {rows, re, im};
+}
+
+function inverseMonomial(mono) {
+  const {rows, re, im} = mono;
+  const out = {rows: new Int32Array(rows.length), re: new Float64Array(rows.length), im: new Float64Array(rows.length)};
+  for (let j = 0; j < rows.length; j++) {
+    const i = rows[j];
+    out.rows[i] = j;
+    [out.re[i], out.im[i]] = div(ONE, [re[j], im[j]]);
+  }
+  return out;
+}
+
+function quantumImages(move, rep) {
+  const get = edge => rep.generators[rep.tri.index.get(edge)];
+  if (move.kind === "relabel") return move.after.edges.map(edge => monomialMatrix(get(move.oldFromNew.get(edge))));
+  const diagonal = get(move.diagonal);
+  const inverse = monomialMatrix(inverseMonomial(diagonal));
+  const forward = monomialMatrix(diagonal);
+  const I = identity(rep.dimension);
+  const plus = [I, matAdd(I, matScale(forward, rootPhase(1, rep.n)))];
+  const minus = [I, matInverse(matAdd(I, matScale(inverse, rootPhase(1, rep.n))))];
+  if (move.plus[0] === move.plus[1]) {
+    plus[2] = matMultiply(plus[1], matAdd(I, matScale(forward, rootPhase(3, rep.n))));
+  }
+  if (move.minus[0] === move.minus[1]) {
+    minus[2] = matMultiply(minus[1], matInverse(matAdd(I, matScale(inverse, rootPhase(3, rep.n)))));
+  }
+  return move.after.edges.map(edge => {
+    if (edge === move.diagonal) return inverse;
+    const [p, m] = countsOf(move, edge);
+    if (!p && !m) return monomialMatrix(get(edge));
+    return matRightMonomial(p && m ? forward : p ? plus[p] : minus[m], get(edge));
+  });
+}
+
+function weylOperator(rep, images, powers, cache) {
+  let phase = 0;
+  let out = null;
+  for (let i = 0; i < powers.length; i++) {
+    if (!powers[i]) continue;
+    for (let j = i + 1; j < powers.length; j++) phase -= rep.tri.sigma[i][j] * powers[i] * powers[j];
+    const key = `${i}:${powers[i]}`;
+    if (!cache.has(key)) cache.set(key, matPower(images[i], powers[i]));
+    const factor = cache.get(key);
+    out = out ? matMultiply(out, factor) : factor;
+  }
+  const normalize = exp(scale(weightedLog(powers, rep.logs), -1 / rep.n));
+  return matScale(out ?? identity(rep.dimension), mul(rootPhase(phase, rep.n), normalize));
+}
+
+function intertwiningError(out, rep, images) {
+  let error = 0;
+  rep.generators.forEach((gen, j) => {
+    error = Math.max(error, matRelativeError(matMultiply(images[j], out), matRightMonomial(out, gen)));
+  });
+  return error;
+}
+
+// Solve B_i M = M rho(X'_i). The joint spectral projector gives a vacuum of the new Weyl basis,
+// and the shift generators produce the remaining columns, with their normalization fixed.
+function solveIntertwiner(rep, images, name) {
+  const {dimension: size, basis, n, indices} = rep;
+  const cache = new Map();
+  const shifts = [];
+  let vacuumProjector = identity(size);
+  basis.blocks.forEach((_, b) => {
+    const clock = weylOperator(rep, images, basis.U[2 * b], cache);
+    vacuumProjector = matMultiply(vacuumProjector, matAveragePowers(clock, n));
+    shifts.push(weylOperator(rep, images, basis.U[2 * b + 1], cache));
+  });
+  let bestColumn = 0, bestNorm = 0;
+  for (let j = 0; j < size; j++) {
+    let norm = 0;
+    for (let i = 0; i < size; i++) norm += vacuumProjector.re[i * size + j] ** 2 + vacuumProjector.im[i * size + j] ** 2;
+    if (norm > bestNorm) [bestColumn, bestNorm] = [j, norm];
+  }
+  requireValue(bestNorm > 0, `${name} 找不到交织方程的公共特征向量。`);
+  const sqrt = Math.sqrt(bestNorm);
+  const vectors = [{
+    re: Float64Array.from({length: size}, (_, i) => vacuumProjector.re[i * size + bestColumn] / sqrt),
+    im: Float64Array.from({length: size}, (_, i) => vacuumProjector.im[i * size + bestColumn] / sqrt)
+  }];
+  const out = matrix(size);
+  indices.forEach((digits, j) => {
+    if (j) {
+      const b = digits.findIndex(k => k > 0);
+      vectors[j] = matVector(shifts[b], vectors[j - n ** b]);
+    }
+    for (let i = 0; i < size; i++) {
+      out.re[i * size + j] = vectors[j].re[i];
+      out.im[i * size + j] = vectors[j].im[i];
+    }
+  });
+  const logNormalization = matLogDet(out) / size;
+  const normalized = matScale(out, [Math.exp(-logNormalization), 0]);
+  const residual = intertwiningError(normalized, rep, images);
+  requireValue(residual < 2e-7, `${name} 的交织方程残差过大（${residual.toExponential(2)}）。`);
+  return {name, matrix: normalized, residual, logNormalization, logDet: matLogDet(normalized)};
+}
+
+// Factor the flip into a change of Weyl monomials followed by conjugation by F(A).
+// For A = rho(X_diagonal) the scalar recurrence is F(x)/F(q^2 x) = (1 + q x)/v.
+// This applies the spectral-projector solve to a unitary change of basis, even when the
+// matrices of the unfactored flip have large powers.
+function factoredFlip(move, previous, target, name) {
+  const {n, dimension: D, tri} = previous;
+  const i = tri.index.get(move.diagonal);
+  const diagonalLog = previous.logs[i];
+  const vLog = log(add(ONE, exp(diagonalLog)));
+  const monomials = target.tri.edges.map(edge => {
+    const powers = tri.edges.map(e => Number(e === edge));
+    if (edge === move.diagonal) {
+      powers[i] = -1;
+      return monomialMatrix(weylMonomial(previous, powers));
+    }
+    const [p, m] = countsOf(move, edge);
+    powers[i] = m;
+    return monomialMatrix(weylMonomial(previous, powers, scale(vLog, p - m)));
+  });
+  const result = solveIntertwiner(target, monomials, name);
+  if (tri.sigma[i].every(x => x === 0)) return result;
+
+  const f = [[0, 0]];
+  const a = exp(scale(diagonalLog, 1 / n));
+  for (let k = 0; k + 1 < n; k++) {
+    f.push(add(f[k], sub(scale(vLog, 1 / n), log(add(ONE, mul(a, rootPhase(2 * k + 1, n)))))));
+  }
+  const average = f.reduce((sum, value) => sum + value[0] / n, 0);
+  const values = f.map(([r, theta]) => polar(Math.exp(r - average), theta));
+  const A = previous.generators[i];
+  const phases = Array.from({length: D}, (_, j) => div([A.re[j], A.im[j]], a));
+  const kernel = matrix(D);
+  if (A.rows.every((row, j) => row === j)) {
+    const inverseTwo = modularInverse(2, n);
+    phases.forEach((phase, j) => {
+      const k = mod(Math.round(arg(phase) * n / TAU) * inverseTwo, n);
+      [kernel.re[j * (D + 1)], kernel.im[j * (D + 1)]] = values[k];
+    });
+  } else {
+    const coefficients = values.map((_, r) => scale(complexSum(
+      values.map((value, k) => mul(value, rootPhase(-2 * r * k, n)))), 1 / n));
+    for (let j = 0; j < D; j++) {
+      let row = j;
+      let phase = ONE;
+      for (const coefficient of coefficients) {
+        const z = mul(coefficient, phase);
+        kernel.re[row * D + j] += z[0];
+        kernel.im[row * D + j] += z[1];
+        phase = mul(phases[row], phase);
+        row = A.rows[row];
+      }
+    }
+  }
+  const out = matMultiply(kernel, result.matrix);
+  const residual = intertwiningError(out, target, quantumImages(move, previous));
+  requireValue(residual < 2e-7, `${name} 的交织方程残差过大（${residual.toExponential(2)}）。`);
+  // Both factors have determinant of modulus one by construction.
+  return {...result, matrix: out, residual, logDet: 0};
+}
+
+function closureTwist(terminal, start, phases) {
+  const {basis, indices, dimension, n} = start;
+  const rows = new Int32Array(dimension), re = new Float64Array(dimension), im = new Float64Array(dimension);
+  const rotations = basis.blocks.map((d, b) => mod(modularInverse(2 * d, n) * vectorDot(basis.U[2 * b], phases), n));
+  const weights = basis.blocks.map((_, b) => -vectorDot(basis.U[2 * b + 1], phases));
+  indices.forEach((digit, j) => {
+    rows[j] = digit.reduce((i, k, b) => i + mod(k + rotations[b], n) * n ** b, 0);
+    [re[j], im[j]] = rootPhase(vectorDot(digit, weights), n);
+  });
+  const mono = {rows, re, im};
+  const out = monomialMatrix(mono);
+  const residual = Math.max(0, ...start.generators.map((gen, j) =>
+    matRelativeError(matLeftMonomial(terminal.generators[j], out), matRightMonomial(out, gen))));
+  requireValue(residual < 2e-7, `首尾根选择与穿孔权重不相容（残差 ${residual.toExponential(2)}）。`);
+  return {mono, name: "T · 根相位修正", matrix: out, residual, logDet: 0};
+}
+
+function rootTurns(start, end) {
+  return start.map((z, i) => {
+    const delta = sub(z, end[i]);
+    const turns = Math.round(delta[1] / TAU);
+    requireValue(abs(sub(delta, [0, TAU * turns])) < 3e-7, "经典边权闭合精度不足，无法确定末端根的相位。");
+    return turns;
+  });
+}
+
+function computeGeneral(sweep, logs, finalLogs, n, {detail, maxDimension}) {
+  const dimension = n ** sweep.initial.blocks;
+  requireValue(dimension <= maxDimension, `n=${n} 时矩阵为 ${dimension}×${dimension}，超过当前维数上限 ${maxDimension}。`);
+  const bases = [sweep.initial, ...sweep.moves.map(move => move.after)].map(tri => {
+    const basis = blockBasis(tri.sigma);
+    requireValue(basis.blocks.length === tri.blocks && basis.blocks.filter(d => d === 2).length === tri.g
+      && basis.blocks.every(d => d === 1 || d === 2), "剖分的交换矩阵与曲面的拓扑类型不一致。");
+    return basis;
+  });
+  const start = standardRepresentation(sweep.initial, logs[0], n, bases[0]);
+  let current = start;
+  let product = identity(dimension);
+  let boundMatrix = product;
+  const operators = [];
+  function appendOperator(operator) {
+    product = matMultiply(product, operator.matrix);
+    const magnitudes = matrix(dimension);
+    for (let j = 0; j < magnitudes.re.length; j++) magnitudes.re[j] = Math.hypot(operator.matrix.re[j], operator.matrix.im[j]);
+    boundMatrix = matMultiply(boundMatrix, magnitudes);
+    if (detail) operators.push(operator);
+  }
+  let residual = 0;
+  for (let k = 0; k < sweep.moves.length; k++) {
+    const move = sweep.moves[k];
+    const target = standardRepresentation(move.after, logs[k + 1], n, bases[k + 1]);
+    const name = `${k + 1} · ${move.label}`;
+    const operator = move.kind === "flip" ? factoredFlip(move, current, target, name) :
+      solveIntertwiner(target, quantumImages(move, current), name);
+    appendOperator(operator);
+    residual = Math.max(residual, operator.residual);
+    current = target;
+  }
+  const reference = standardRepresentation(sweep.initial, finalLogs, n, bases[0]);
+  if ([...sweep.closing.images].some(([edge, image]) => edge !== image)) {
+    const images = sweep.initial.edges.map(edge =>
+      monomialMatrix(current.generators[current.tri.index.get(sweep.closing.images.get(edge))]));
+    const seam = solveIntertwiner(reference, images, "首尾边标识");
+    appendOperator(seam);
+    residual = Math.max(residual, seam.residual);
+  }
+  const turns = rootTurns(logs[0], finalLogs);
+  const twist = closureTwist(reference, start, turns);
+  product = matRightMonomial(product, twist.mono);
+  residual = Math.max(residual, twist.residual);
+  const bound = twist.mono.rows.reduce((sum, row, j) => sum + boundMatrix.re[j * dimension + row], 0);
+  if (detail) {
+    delete twist.mono;
+    operators.push(twist, {name: "Λ · 总交织算子", matrix: product});
+  }
+  return {
+    trace: matTrace(product), bound, dimension, residual, turns,
+    detail: detail ? {operators, blocks: bases[0].blocks, sigma: sweep.initial.sigma, basis: bases[0].U,
+      generators: start.generators.map((gen, j) => ({name: `ρ₀(X_{${sweep.initial.edges[j]}})`, matrix: monomialMatrix(gen)}))} : undefined
+  };
+}
+
+// torus.mjs
+function fft(re, im, inverse = false) {
+  const size = re.length;
+  for (let i = 1, j = 0; i < size; i++) {
+    let bit = size >> 1;
+    while (j & bit) {
+      j ^= bit;
+      bit >>= 1;
+    }
+    j ^= bit;
+    if (i < j) {
+      [re[i], re[j]] = [re[j], re[i]];
+      [im[i], im[j]] = [im[j], im[i]];
+    }
+  }
+  for (let width = 2; width <= size; width *= 2) {
+    const half = width / 2;
+    for (let j = 0; j < half; j++) {
+      const angle = (inverse ? 1 : -1) * TAU * j / width;
+      const wr = Math.cos(angle), wi = Math.sin(angle);
+      for (let i = j; i < size; i += width) {
+        const k = i + half;
+        const r = wr * re[k] - wi * im[k], m = wr * im[k] + wi * re[k];
+        re[k] = re[i] - r;
+        im[k] = im[i] - m;
+        re[i] += r;
+        im[i] += m;
+      }
+    }
+  }
+  if (inverse) {
+    for (let i = 0; i < size; i++) {
+      re[i] /= size;
+      im[i] /= size;
+    }
+  }
+}
+
+// Bluestein's identity evaluates the DFT at a positive primitive n-th root.
+function positiveDFT(n) {
+  let size = 1;
+  while (size < 2 * n - 1) size *= 2;
+  const cos = new Float64Array(n), sin = new Float64Array(n);
+  const kr = new Float64Array(size), ki = new Float64Array(size);
+  for (let j = 0; j < n; j++) {
+    [cos[j], sin[j]] = rootPhase(j * j, 2 * n);
+    kr[j] = cos[j];
+    ki[j] = -sin[j];
+    if (j) {
+      kr[size - j] = cos[j];
+      ki[size - j] = -sin[j];
+    }
+  }
+  fft(kr, ki);
+  return (re, im) => {
+    const ar = new Float64Array(size), ai = new Float64Array(size);
+    for (let j = 0; j < n; j++) {
+      ar[j] = re[j] * cos[j] - im[j] * sin[j];
+      ai[j] = re[j] * sin[j] + im[j] * cos[j];
+    }
+    fft(ar, ai);
+    for (let j = 0; j < size; j++) {
+      const r = ar[j] * kr[j] - ai[j] * ki[j];
+      ai[j] = ar[j] * ki[j] + ai[j] * kr[j];
+      ar[j] = r;
+    }
+    fft(ar, ai, true);
+    for (let j = 0; j < n; j++) {
+      re[j] = ar[j] * cos[j] - ai[j] * sin[j];
+      im[j] = ar[j] * sin[j] + ai[j] * cos[j];
+    }
+  };
+}
+
+function dilogarithm(upperLog, n) {
+  const vLog = log(add(ONE, exp(upperLog)));
+  const u = exp(scale(add(upperLog, [0, TAU]), 1 / n));
+  const v = exp(scale(vLog, 1 / n));
+  const logQDL = new Float64Array(n), phaseQDL = new Float64Array(n);
+  let mean = 0;
+  for (let j = 1; j < n; j++) {
+    const factor = add(ONE, mul(u, rootPhase(-2 * j, n)));
+    logQDL[j] = logQDL[j - 1] + Math.log(abs(factor)) - vLog[0] / n;
+    phaseQDL[j] = phaseQDL[j - 1] + arg(factor) - vLog[1] / n;
+    mean += logQDL[j] / n;
+  }
+  const logNormalization = mean + 0.5 * Math.log(n);
+  const entryLogs = logQDL.map((_, j) => logQDL[2 * j % n] - logNormalization);
+  const peak = entryLogs.reduce((a, b) => Math.max(a, b), -Infinity);
+  return {u, v, logQDL, phaseQDL, logNormalization, entryLogs, peak};
+}
+
+function compactFactors(sweep, histories, n) {
+  return sweep.displays.map(({label, start, flip}, i) => {
+    const s = label === "L" ? 1 : -1;
+    const upperLog = histories[start][flip.before.index.get(flip.diagonal)];
+    return {name: `${i + 1} · ${label}`, s, ...dilogarithm(upperLog, n)};
+  });
+}
+
+function twistParameters(turns, n) {
+  const phases = turns.map(t => mod(t * modularInverse(4, n), n));
+  return {shift: phases[0], phase: mod(2 * (phases[2] - phases[1]), n)};
+}
+
+function traceShort(data, n, {shift, phase}) {
+  const first = data[0].s;
+  const last = data.length - 1;
+  const values = data.map(factor => factor.entryLogs.map(logEntry => Math.exp(logEntry - factor.peak)));
+  const vectors = values.map((row, k) => Array.from(row, (magnitude, j) => {
+    const factor = data[k];
+    const next = data[(k + 1) % data.length].s;
+    const exponent = (2 - factor.s - next) * j * j
+      - (k === 0 ? 4 * first * shift * j : 0)
+      + (k === last ? (2 * first * shift + phase) * j : 0);
+      return mul(polar(magnitude, factor.phaseQDL[2 * j % n]), rootPhase(exponent, n));
+  }));
+  const bound = values.reduce((product, row) => product * row.reduce((sum, x) => sum + x, 0), 1);
+  let trace;
+  if (data.length === 2) {
+    trace = mul(complexSum(vectors[0]), complexSum(vectors[1]));
+  } else {
+    const ar = Float64Array.from(vectors[0], z => z[0]), ai = Float64Array.from(vectors[0], z => z[1]);
+    positiveDFT(n)(ar, ai);
+    const phases = Array.from({length: n}, (_, k) => rootPhase(k, n));
+    // Contract the first index by DFT, then sum over the remaining two indices.
+    const [b, c] = vectors.slice(1);
+    const s2 = 4 * data[1].s, s3 = 4 * data[2].s, s1 = 4 * first;
+    const sums = b.map(([br, bi], j) => {
+      const inner = complexSum(c.map(([cr, ci], k) => {
+        const index = mod(s2 * j + s1 * k, n);
+        const [wr, wi] = phases[mod(s3 * j * k, n)];
+        const r = ar[index] * cr - ai[index] * ci;
+        const m = ar[index] * ci + ai[index] * cr;
+        return [r * wr - m * wi, r * wi + m * wr];
+      }));
+      return mul(inner, [br, bi]);
+    });
+    trace = complexSum(sums);
+  }
+  trace = mul(trace, rootPhase(-first * shift * shift - shift - phase * shift, n));
+  return {trace, bound};
+}
+
+function traceWord(data, n, {shift, phase}) {
+  const dft = positiveDFT(n);
+  const factors = data.map(factor => ({
+    ...factor,
+    columns: Array.from(factor.entryLogs, (logEntry, j) =>
+      polar(Math.exp(logEntry - factor.peak), factor.phaseQDL[2 * j % n] +
+        TAU * mod((2 - factor.s) * j * j - j, n) / n)),
+    rows: Array.from({length: n}, (_, i) => rootPhase(-factor.s * i * i + i, n)),
+    indices: Array.from({length: n}, (_, i) => mod(4 * factor.s * i, n))
+  }));
+  const diagonal = Array.from({length: n}, (_, j) => {
+    let re = new Float64Array(n), im = new Float64Array(n);
+    let scratchRe = new Float64Array(n), scratchIm = new Float64Array(n);
+    const index = mod(j + shift, n);
+    [re[index], im[index]] = rootPhase(phase * j, n);
+    for (let k = factors.length - 1; k >= 0; k--) {
+      const {columns, rows, indices} = factors[k];
+      for (let i = 0; i < n; i++) {
+        const [r, m] = columns[i];
+        const x = re[i] * r - im[i] * m;
+        im[i] = re[i] * m + im[i] * r;
+        re[i] = x;
+      }
+      dft(re, im);
+      for (let i = 0; i < n; i++) {
+        const k = indices[i];
+        const [r, m] = rows[i];
+        scratchRe[i] = re[k] * r - im[k] * m;
+        scratchIm[i] = re[k] * m + im[k] * r;
+      }
+      [re, scratchRe] = [scratchRe, re];
+      [im, scratchIm] = [scratchIm, im];
+    }
+    return [re[j], im[j]];
+  });
+  const bound = factors.reduce((product, factor) => product * factor.columns.reduce((sum, z) => sum + abs(z), 0), 1);
+  return {trace: complexSum(diagonal), bound};
+}
+
+function torusEntry(factor, n, i, j) {
+  const exponent = -factor.s * i * i + (2 - factor.s) * j * j + 4 * factor.s * i * j + i - j;
+  const k = 2 * j % n;
+  const value = polar(Math.exp(factor.entryLogs[j]), factor.phaseQDL[k] + TAU * mod(exponent, n) / n);
+  return {value, exponent, k};
+}
+
+function torusRep(tri, logs, n) {
+  const generators = tri.edges.map((edge, k) => {
+    const shift = edge === "x" ? 0 : edge === "y" ? 1 : -1;
+    const amplitude = exp(scale(logs[k], 1 / n));
+    const rows = new Int32Array(n), re = new Float64Array(n), im = new Float64Array(n);
+    for (let j = 0; j < n; j++) {
+      rows[j] = mod(j + shift, n);
+      [re[j], im[j]] = mul(amplitude, rootPhase((edge === "x" ? 4 : -2) * j, n));
+    }
+    return {rows, re, im};
+  });
+  return {tri, n, dimension: n, logs, generators};
+}
+
+function torusDetail(sweep, histories, finalLogs, data, n, {shift, phase}) {
+  let product;
+  const operators = data.map((factor, k) => {
+    const out = matrix(n);
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        const {value} = torusEntry(factor, n, i, j);
+        [out.re[i * n + j], out.im[i * n + j]] = value;
+      }
+    }
+    const {flip, relabel, start, end} = sweep.displays[k];
+    const before = torusRep(flip.before, histories[start], n);
+    const after = torusRep(relabel.after, histories[end], n);
+    const images = quantumImages(flip, before);
+    const ordered = after.tri.edges.map(edge => images[flip.after.index.get(relabel.oldFromNew.get(edge))]);
+    const residual = intertwiningError(out, after, ordered);
+    product = product ? matMultiply(product, out) : out;
+    return {name: factor.name, matrix: out, u: factor.u, v: factor.v, s: factor.s, logQDL: factor.logQDL,
+      phaseQDL: factor.phaseQDL, logNormalization: factor.logNormalization, residual, logDet: matLogDet(out)};
+  });
+  const twist = matrix(n);
+  for (let j = 0; j < n; j++) {
+    const i = mod(j + shift, n) * n + j;
+    [twist.re[i], twist.im[i]] = rootPhase(phase * j, n);
+  }
+  const start = torusRep(sweep.initial, histories[0], n);
+  const end = torusRep(sweep.initial, finalLogs, n);
+  const residual = intertwiningError(twist, start, end.generators.map(monomialMatrix));
+  product = matMultiply(product, twist);
+  operators.push({name: "T · 根相位修正", matrix: twist, shift, phase, residual, logDet: 0},
+    {name: "Λ · 总交织算子", matrix: product, logDet: matLogDet(product)});
+  return {
+    operators, blocks: [2], sigma: sweep.initial.sigma,
+    generators: start.generators.map((gen, j) => ({name: `ρ₀(X_{${sweep.initial.edges[j]}})`, matrix: monomialMatrix(gen)}))
+  };
+}
+
+function computeTorus(sweep, histories, finalLogs, n, {detail}) {
+  const parts = compactFactors(sweep, histories, n);
+  const turns = rootTurns(histories[0], finalLogs);
+  const twist = twistParameters(turns, n);
+  const traced = parts.length <= 3 ? traceShort(parts, n, twist) : traceWord(parts, n, twist);
+  const matrices = detail ? torusDetail(sweep, histories, finalLogs, parts, n, twist) : undefined;
+  return {
+    ...traced, logScale: parts.reduce((sum, factor) => sum + factor.peak, 0), dimension: n, turns, detail: matrices,
+    residual: matrices ? Math.max(...matrices.operators.map(item => item.residual ?? 0)) : undefined
+  };
+}
+
+// experiment.mjs
+function prepareExperiment(input) {
+  const supplied = typeof input === "string" ? {word: input} : input;
+  requireValue(supplied && typeof supplied === "object" && !Array.isArray(supplied), "输入需为 L/R 字或 JSON 对象。");
+  const isTorusWord = typeof supplied.word === "string" && !supplied.triangles;
+  const config = isTorusWord ? {...supplied, ...torusInput(supplied.word)} : {...supplied, word: undefined};
+  requireValue(config.geometry !== false || config.weights, "关闭几何求解时需要提供周期初始边权 weights。");
+  const sweep = makeSweep(config);
+  let geometry, geometryError;
+  if (config.geometry !== false) {
+    try {
+      requireValue(config.shapes === undefined || Array.isArray(config.shapes), "shapes 需要是复数数组。");
+      geometry = calculateGeometry(sweep, config.shapes?.map((z, k) => complexValue(z, `形状 ${k + 1}`)));
+    } catch (error) {
+      if (!config.weights || config.shapes !== undefined) throw error;
+      geometryError = error.message;
+    }
+  }
+  const weights = config.weights ? getInitialWeights(sweep, config.weights) : shapeWeights(sweep, geometry.shapes);
+  const principal = weights.map(log);
+  const actualPunctures = punctureSums(sweep.initial, principal);
+  let punctureLogs = actualPunctures.map(() => [0, 0]);
+  let theta;
+  if (isTorusWord) {
+    requireValue(config.punctureLogs === undefined, "L/R 字模式请使用 theta 指定穿孔对数。");
+    const sum = principal.reduce(add, [0, 0]);
+    theta = config.theta !== undefined ? complexValue(config.theta, "theta") : config.weights ? sum : [0, 0];
+    const delta = sub(theta, sum);
+    requireValue(abs(sub(delta, [0, TAU * Math.round(delta[1] / TAU)])) < 1e-7,
+      "theta 必须满足 exp(theta) = a₀ b₀ c₀。");
+    principal[2] = add(principal[2], delta);
+    punctureLogs = [scale(theta, 2)];
+  } else if (config.punctureLogs !== undefined) {
+    requireValue(Array.isArray(config.punctureLogs) && config.punctureLogs.length === sweep.initial.p,
+      "punctureLogs 须按穿孔编号给出 p 个中心对数。");
+    punctureLogs = config.punctureLogs.map((z, v) => complexValue(z, `穿孔 ${v} 的中心对数`));
+  } else if (config.weights) {
+    const assigned = new Set();
+    for (let v = 0; v < sweep.initial.p; v++) {
+      const [re, im] = actualPunctures[v];
+      const desired = [re, Math.atan2(Math.sin(im), Math.cos(im))];
+      for (let j = v; !assigned.has(j); j = sweep.punctureMap[j]) {
+        assigned.add(j);
+        punctureLogs[j] = desired;
+      }
+    }
+  }
+  for (let v = 0; v < sweep.initial.p; v++) {
+    requireValue(relative(exp(punctureLogs[v]), exp(actualPunctures[v])) < 1e-7,
+      `第 ${v} 个穿孔的中心对数与入射边权的乘积不相容。`);
+    requireValue(abs(sub(punctureLogs[v], punctureLogs[sweep.punctureMap[v]])) < 1e-7,
+      `被首尾粘合交换的穿孔需要相同的中心对数（穿孔 ${v}）。`);
+  }
+  const supportingShapes = config.weights ? undefined : geometry?.shapes;
+  const histories = logSweep(sweep, principal, supportingShapes);
+  const closure = closureError(sweep, histories);
+  requireValue(closure < 1e-7, `经典边权未能周期闭合（最大相对残差 ${closure.toExponential(2)}），请检查 weights、moves 和 glue。`);
+  return {
+    sweep, geometry, geometryError, weights, principal, histories, punctureLogs, theta, closure, supportingShapes,
+    source: config.weights ? "provided" : "complete"
+  };
+}
+
+function experimentSummary(experiment) {
+  const {sweep, geometry, geometryError, histories, closure, source, theta, punctureLogs} = experiment;
+  const initial = sweep.initial;
+  const basis = blockBasis(initial.sigma);
+  let tetIndex = 0;
+  const rowsFor = (tri, logs) => tri.edges.map((edge, i) => ({edge, weight: exp(logs[i]), log: logs[i]}));
+  const steps = sweep.displays.map(({label, flip, relabel, start, end}) => {
+    const shape = flip ? geometry?.tetrahedra[tetIndex++] : undefined;
+    const after = relabel?.after ?? flip.after;
+    const faces = flip?.faces ?? [...after.faces.keys()];
+    return {
+      label, diagonal: flip?.diagonal, tetrahedron: shape,
+      trianglesBefore: faces.map(i => (flip?.before ?? relabel.before).faces[i]),
+      trianglesAfter: faces.map(i => after.faces[i]),
+      plus: flip?.plus, minus: flip?.minus, newDiagonal: flip && (relabel?.newFromOld.get(flip.diagonal) ?? flip.diagonal),
+      rotations: flip?.rotations, relabel: relabel ? Object.fromEntries(relabel.newFromOld) : undefined,
+      before: rowsFor((flip ?? relabel).before, histories[start]), after: rowsFor(after, histories[end])
+    };
+  });
+  return {
+    name: sweep.name, word: sweep.word, g: initial.g, p: initial.p, blocks: initial.blocks, closure, source,
+    theta, punctureLogs, geometry, geometryError, steps, initialRows: rowsFor(initial, histories[0]),
+    finalRows: rowsFor(initial, endLogs(sweep, histories)), edges: initial.edges, triangles: initial.faces, corners: initial.corners,
+    sigma: initial.sigma, blockCoefficients: basis.blocks, blockBasis: basis.U, glue: Object.fromEntries(sweep.closing.images)
+  };
+}
+
+function computeLevel(experiment, n, {detail = false, maxDimension = 243, backend} = {}) {
+  requireValue(Number.isSafeInteger(n) && n >= 3 && n % 2, "n 必须是至少为 3 的奇数。");
+  requireValue(Number.isSafeInteger(maxDimension) && maxDimension > 0, "矩阵维数上限需要是正整数。");
+  const {sweep, principal, punctureLogs} = experiment;
+  const specialized = Boolean(sweep.word && backend !== "general");
+  if (detail) {
+    const dimension = n ** sweep.initial.blocks;
+    requireValue(dimension <= maxDimension, `该阶的矩阵维数为 ${dimension}，请降低 n 或提高矩阵维数上限。`);
+  }
+  const histories = sweep.word ? experiment.histories :
+    logSweep(sweep, correctPunctures(sweep.initial, principal, punctureLogs, n), experiment.supportingShapes);
+  const last = endLogs(sweep, histories);
+  const computed = specialized ? computeTorus(sweep, histories, last, n, {detail}) :
+    computeGeneral(sweep, histories, last, n, {detail, maxDimension});
+  const size = abs(computed.trace);
+  const ratio = computed.bound > 0 ? Math.min(1, size / computed.bound) : 0;
+  const logI = Math.log(size) + (computed.logScale ?? 0);
+  requireValue(Number.isFinite(logI) || logI === -Infinity, "矩阵或迹超出了双精度数值范围。");
+  const usable = Number.isFinite(logI);
+  const traceModulus = usable && logI < 709 ? Math.exp(logI) : null;
+  const trace = traceModulus === null ? undefined : computed.trace.map(x => (x / size) * traceModulus);
+  const estimate = usable ? 2 * TAU * logI / n : null;
+  return {
+    n, residue: n % 4, dimension: computed.dimension, logI: usable ? logI : null, trace,
+    traceModulus, estimate, cancellation: ratio,
+    status: !usable ? "zero" : ratio < 1e-11 ? "cancellation" : "ok",
+    residual: computed.residual, turns: computed.turns, phaseExponents: computed.turns.map(t => mod(t, n)),
+    backend: specialized ? "explicit" : "general", detail: computed.detail
+  };
+}
+
+// levels.mjs
+function parseLevels(source) {
+  const parts = source.trim().split(/[\s,，]+/).filter(Boolean);
+  const levels = [];
+  for (const part of parts) {
+    if (/^\d+$/.test(part)) {
+      levels.push(Number(part));
+      continue;
+    }
+    const match = part.match(/^(\d+):(\d+)(?::(\d+))?$/);
+    requireValue(match, `无法识别阶数 ${part}。例如 7,11,101 或 3:31:2。`);
+    const [, a, b, c] = match;
+    const start = Number(a), end = Number(b), stride = c ? Number(c) : 2;
+    requireValue([start, end, stride].every(Number.isSafeInteger) && stride > 0 && end >= start, "阶数范围需要正步长和递增端点。");
+    requireValue((end - start) / stride < 5000, "单个范围请使用少于 5000 个采样点。");
+    for (let n = start; n <= end; n += stride) levels.push(n);
+  }
+  requireValue(levels.length > 0 && levels.every(n => Number.isSafeInteger(n) && n >= 3 && n % 2), "请至少输入一个不小于 3 的奇数。");
+  return [...new Set(levels)].sort((a, b) => a - b);
+}
+
+function serializableDetail(result) {
+  const item = op => ({
+    ...op,
+    matrix: {n: op.matrix.n, re: Array.from(op.matrix.re), im: Array.from(op.matrix.im)},
+    ...(op.logQDL ? {logQDL: Array.from(op.logQDL), phaseQDL: Array.from(op.phaseQDL)} : {})
+  });
+  return {
+    ...result, detail: result.detail && {
+      ...result.detail,
+      operators: result.detail.operators.map(item),
+      generators: result.detail.generators.map(item)
+    }
+  };
+}
+
+// worker.js
+let currentExperiment;
+let dimensionLimit;
+
+onmessage = ({data}) => {
+  try {
+    if (data.kind === "run") {
+      const levels = parseLevels(data.levels);
+      currentExperiment = prepareExperiment(data.input);
+      dimensionLimit = data.maxDimension;
+      postMessage({kind: "summary", value: experimentSummary(currentExperiment), count: levels.length});
+      for (const n of levels) {
+        let value;
+        try {
+          value = computeLevel(currentExperiment, n, {maxDimension: dimensionLimit});
+        } catch (error) {
+          value = {n, status: "error", error: error.message};
+        }
+        postMessage({kind: "level", value});
+      }
+      postMessage({kind: "done"});
+    }
+    if (data.kind === "matrix") {
+      const value = computeLevel(currentExperiment, data.n, {detail: true, maxDimension: dimensionLimit});
+      postMessage({kind: "matrix", value, id: data.id});
+    }
+  } catch (error) {
+    postMessage({kind: "error", message: error.message, task: data.kind, id: data.id});
+  }
+};
+</script>
+  <script>window.volumeExample = {"name":"四穿孔球面算例","triangles":[["x0","y0","z0"],["y1","z1","x0"],["z0","x1","y1"],["z1","x1","y0"]],"moves":[{"flip":"y0"},{"flip":"y1","relabel":{"x0":"y0","x1":"y1","y0":"x0","y1":"x1"}},{"flip":"z0"},{"flip":"z1","relabel":{"x0":"z0","x1":"z1","z0":"x0","z1":"x1"}}],"glue":{}};
+(() => {
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const form = byId("inputs"), mode = byId("mode"), word = byId("word"), jsonInput = byId("json-input");
+  const levels = byId("levels"), matrixN = byId("matrix-n"), operatorSelect = byId("operator");
+  const traceChart = byId("trace-chart"), flipDiagram = byId("flip-diagram"), matrixCanvas = byId("matrix-canvas");
+  const tooltip = byId("tooltip"), status = byId("run-status"), progress = byId("progress");
+  const teal = "#176853", clay = "#a85b38", grid = "#e2eae2", muted = "#52645a";
+  const state = {rows: [], step: 0, window: "all", points: [], selected: null, matrixRequest: 0, count: 0};
+  let worker, frameRequested = false;
+  let engineURI;
+
+  const create = (tag, contents, className) => {
+    const el = document.createElement(tag);
+    if (contents !== undefined) el.textContent = contents;
+    if (className) el.className = className;
+    return el;
+  };
+  const fmt = (x, digits = 7) => Number.isFinite(x) ? x.toFixed(digits) : "—";
+  const sci = x => Number.isFinite(x) ? x.toExponential(1) : "—";
+  const complex = (z, digits = 5) => {
+    if (!z) return "—";
+    const cutoff = 0.5 * 10 ** -digits;
+    const re = Math.abs(z[0]) >= cutoff ? fmt(z[0], digits) : "0";
+    if (Math.abs(z[1]) < cutoff) return re;
+    return re + (z[1] < 0 ? " − " : " + ") + fmt(Math.abs(z[1]), digits) + "i";
+  };
+  function tableRow(values, className) {
+    const tr = create("tr", undefined, className);
+    for (const value of values) {
+      const cell = create("td");
+      if (value instanceof Node) cell.append(value);
+      else cell.textContent = value;
+      tr.append(cell);
+    }
+    return tr;
+  }
+  function detailList(parent, title, entries, note) {
+    const list = create("dl");
+    for (const [label, value] of entries) list.append(create("dt", label), create("dd", value));
+    parent.replaceChildren(create("strong", title), list);
+    if (note) parent.append(create("p", note, "hint"));
+  }
+  function canvasSize(canvas) {
+    const {width, height} = canvas.getBoundingClientRect();
+    if (!width || !height) return null;
+    const ratio = Math.min(devicePixelRatio || 1, 2.5);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    return {ctx, width, height};
+  }
+  function stroke(ctx, x1, y1, x2, y2) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+  function download(name, content, type) {
+    const url = URL.createObjectURL(new Blob([content], {type}));
+    const link = create("a");
+    link.download = name;
+    link.href = url;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  }
+
+  const defaults = {
+    LR: "3:71,81:801:24,83:803:24",
+    LLR: "3:55,65:401:24,67:403:24",
+    sphere: "3:39, 43:119:4, 45:121:4"
+  };
+
+  function loadExample(example) {
+    mode.value = example === "sphere" ? "json" : "word";
+    if (example === "sphere") jsonInput.value = JSON.stringify(window.volumeExample, null, 2);
+    else word.value = example;
+    levels.value = defaults[example];
+    byId("branch").value = "0";
+    matrixN.value = "7";
+    document.querySelectorAll("[data-example]").forEach(button => {
+      button.setAttribute("aria-pressed", String(button.dataset.example === example));
+    });
+    renderMode();
+    run();
+  }
+
+  function renderMode() {
+    byId("word-fields").hidden = mode.value !== "word";
+    byId("json-fields").hidden = mode.value !== "json";
+    byId("branch-field").hidden = mode.value !== "word";
+  }
+
+  function setRunning(running, message) {
+    byId("run").disabled = running;
+    byId("stop").hidden = !running;
+    progress.hidden = !running;
+    status.textContent = message;
+  }
+
+  function showError(message) {
+    const box = byId("run-error");
+    box.hidden = false;
+    box.textContent = message;
+    setRunning(false, "计算中止");
+  }
+
+  function run() {
+    let input;
+    byId("run-error").hidden = true;
+    try {
+      if (mode.value === "word") {
+        const k = Number(byId("branch").value);
+        if (!Number.isSafeInteger(k)) throw new Error("穿孔对数分支 k 需要是整数。");
+        input = {word: word.value, theta: [0, 2 * Math.PI * k]};
+      } else {
+        input = JSON.parse(jsonInput.value);
+      }
+    } catch (error) {
+      showError((mode.value === "json" ? "JSON 格式有误。" : "") + error.message);
+      return;
+    }
+    if (worker) worker.terminate();
+    if (!engineURI) engineURI = URL.createObjectURL(new Blob([byId("engine-source").textContent], {type: "text/javascript"}));
+    try {
+      worker = new Worker(engineURI);
+    } catch (error) {
+      showError(error.message);
+      return;
+    }
+    Object.assign(state, {rows: [], selected: null, count: 0, step: 0, summary: null, matrices: null, points: []});
+    state.matrixRequest++;
+    progress.value = 0;
+    byId("matrix-run").disabled = true;
+    byId("save-csv").disabled = true;
+    byId("save-matrix").disabled = true;
+    operatorSelect.disabled = true;
+    operatorSelect.replaceChildren(create("option", "等待计算"));
+    byId("matrix-status").textContent = "";
+    byId("matrix-details").replaceChildren();
+    byId("edge-rows").replaceChildren();
+    byId("shape-details").replaceChildren();
+    byId("step-buttons").replaceChildren();
+    byId("tetra-sum").hidden = true;
+    byId("skew-details").replaceChildren();
+    byId("level-rows").replaceChildren();
+    byId("numeric-note").hidden = true;
+    byId("loss-legend").hidden = true;
+    byId("model-meta").textContent = "正在准备剖分";
+    byId("geometry-meta").textContent = "边粘合与尖点完备性";
+    byId("geometry-volume").textContent = "—";
+    byId("sweep-meta").textContent = "τ₀ → τ₁ → ··· → φ(τ₀)";
+    tooltip.hidden = true;
+    setRunning(true, "求解四面体形状与边权");
+    renderSelected();
+    redraw();
+    worker.onmessage = receive;
+    worker.onerror = event => showError(event.message || "浏览器无法启动计算线程。");
+    worker.postMessage({kind: "run", input, levels: levels.value, maxDimension: Number(byId("max-dimension").value)});
+  }
+
+  function receive({data}) {
+    switch (data.kind) {
+      case "summary":
+        state.summary = data.value;
+        state.count = data.count;
+        progress.max = data.count;
+        renderSummary();
+        break;
+      case "level":
+        state.rows.push(data.value);
+        if (data.value.status === "ok" && !state.selectedByUser) state.selected = data.value.n;
+        progress.value = state.rows.length;
+        status.textContent = "已完成 " + state.rows.length + " / " + state.count + " 个阶数";
+        renderSelected();
+        break;
+      case "done":
+        setRunning(false, "已完成 " + state.rows.filter(row => row.status !== "error").length + " / " + state.rows.length + " 个阶数");
+        renderRows();
+        byId("matrix-run").disabled = false;
+        requestMatrices();
+        break;
+      case "matrix":
+        if (data.id === state.matrixRequest) renderMatrices(data.value);
+        break;
+      case "error":
+        if (data.task === "run") showError(data.message);
+        else if (data.id === state.matrixRequest) {
+          byId("matrix-status").textContent = data.message;
+          byId("matrix-run").disabled = false;
+        }
+        break;
+    }
+    redraw();
+  }
+
+  function renderSummary() {
+    const s = state.summary;
+    const g = s.geometry;
+    byId("model-meta").textContent = s.name + " · g = " + s.g + " · p = " + s.p;
+    byId("geometry-volume").textContent = fmt(g?.volume, 10);
+    byId("geometry-meta").textContent = g
+      ? g.tetrahedra.length + " 个四面体 · 粘合和完备性残差 " + sci(Math.max(g.edgeResidual, g.cuspResidual))
+      : s.geometryError ?? "使用给定周期边权";
+    byId("sweep-meta").textContent = "周期边权相对残差 " + sci(s.closure) +
+      (s.source === "provided" ? " · 量子计算采用输入的边权" : " · 量子计算采用完备几何解的边权");
+    const tabs = [{label: "初始剖分"}, ...s.steps, {label: "周期闭合"}];
+    byId("step-buttons").replaceChildren(...tabs.map(({label}, k) => {
+      const button = create("button", k > 0 && k <= s.steps.length ? k + " · " + label : label);
+      button.type = "button";
+      button.dataset.step = k;
+      button.setAttribute("aria-pressed", String(k === state.step));
+      button.addEventListener("click", () => selectStep(k));
+      return button;
+    }));
+    const bar = byId("tetra-bars");
+    const labels = g ? s.steps.flatMap((step, i) => step.tetrahedron ? [[i + 1, step.tetrahedron.volume]] : []) : [];
+    bar.replaceChildren(...labels.map(([k, volume]) => {
+      const fraction = volume / g.volume;
+      const button = create("button", fraction > 0.19 ? fmt(volume, 6) : String(k));
+      button.type = "button";
+      button.style.flex = fraction + " 1 0";
+      button.dataset.step = k;
+      button.setAttribute("aria-label", "步骤 " + k + " 的四面体体积 " + fmt(volume, 9));
+      button.title = button.getAttribute("aria-label");
+      button.setAttribute("aria-pressed", "false");
+      button.addEventListener("click", () => selectStep(k));
+      return button;
+    }));
+    byId("tetra-sum").hidden = !labels.length;
+    renderStep();
+    renderSkew();
+  }
+
+  function selectStep(k) {
+    state.step = k;
+    document.querySelectorAll("[data-step]").forEach(button => button.setAttribute("aria-pressed", String(Number(button.dataset.step) === k)));
+    renderStep();
+    drawFlip();
+  }
+
+  function renderSkew() {
+    const {edges, sigma, blockCoefficients, p, blocks, corners, triangles, blockBasis} = state.summary;
+    const wrapping = create("div", undefined, "table-scroll");
+    const table = create("table");
+    const heading = create("tr");
+    for (const value of ["σ", ...edges]) heading.append(create("th", value));
+    const body = create("tbody");
+    sigma.forEach((row, i) => body.append(tableRow([edges[i], ...row.map(String)])));
+    const head = create("thead");
+    head.append(heading);
+    table.append(head, body);
+    wrapping.append(table);
+    const paragraph = create("p", "非零块系数 d = " + (blockCoefficients.join(", ") || "∅") +
+      " · 零块 " + p + " 个 · dim V = n^" + blocks);
+    const monomials = create("details", undefined, "input-help");
+    monomials.append(create("summary", "整数基底列向量 U 与穿孔编号"));
+    const contents = create("div", undefined, "table-scroll");
+    const basisTable = create("table");
+    blockBasis.forEach((row, i) => basisTable.append(tableRow(["U" + (i + 1), ...row.map(String)])));
+    contents.append(basisTable);
+    monomials.append(contents);
+    const link = create("p", "按每个三角形的边首端顺序排列穿孔编号。", "hint");
+    const cornersTable = create("table");
+    corners.forEach((row, i) => cornersTable.append(tableRow([i + " · " + triangles[i].join(" / "), row.join(", ")])));
+    monomials.append(link, cornersTable);
+    byId("skew-details").replaceChildren(paragraph, wrapping, monomials);
+  }
+
+  function renderStep() {
+    const s = state.summary;
+    const step = s.steps[state.step - 1];
+    let left = s.initialRows, right = left;
+    const details = byId("shape-details");
+    if (step) {
+      left = step.before;
+      right = step.after;
+      const entries = [];
+      if (step.diagonal) {
+        entries.push(["旧 → 新对角线", step.diagonal + " → " + step.newDiagonal],
+          ["乘 1 + a 的边", step.plus.join(", ")], ["乘 (1 + a⁻¹)⁻¹ 的边", step.minus.join(", ")]);
+      }
+      const tet = step.tetrahedron;
+      if (tet) {
+        entries.push(["形状 z", complex(tet.shape)], ["四面体体积", fmt(tet.volume)],
+          ["二面角", tet.angles.map(a => fmt(a * 180 / Math.PI, 1) + "°").join(" / ")]);
+      }
+      const relabel = Object.entries(step.relabel ?? {}).filter(([a, b]) => a !== b).map(([a, b]) => a + "→" + b);
+      if (relabel.length) entries.push(["重标记", relabel.join(", ")]);
+      detailList(details, tet ? "翻边四边形与几何四面体" : (step.diagonal ? "翻边规则" : "重标记"), entries);
+    } else if (state.step) {
+      right = s.finalRows;
+      const difference = left.map((item, i) => item.edge + ": " +
+        Math.round((item.log[1] - right[i].log[1]) / (2 * Math.PI))).join(", ");
+      detailList(details, "末端与初始剖分", [
+        ["闭合残差", sci(s.closure)],
+        ["对数差 / (2πi)", difference],
+        ["边粘合", Object.entries(s.glue).map(([a, b]) => a + "→" + b).join(", ")]
+      ], "量子阶 n 下，根的相位差由矩阵 T 补偿。");
+    } else {
+      const entries = [["曲面", "g = " + s.g + ", p = " + s.p], ["边数", s.edges.length],
+        ["三角形数", s.triangles.length]];
+      if (s.theta) entries.push(["穿孔对数 θ", complex(s.theta)]);
+      else entries.push(["穿孔中心对数", s.punctureLogs.map(z => complex(z, 3)).join(" / ")]);
+      detailList(details, "初始剖分 τ₀", entries);
+    }
+    const l = new Map(left.map(row => [row.edge, row.weight]));
+    const r = new Map(right.map(row => [row.edge, row.weight]));
+    const names = [...new Set([...l.keys(), ...r.keys()])];
+    byId("edge-rows").replaceChildren(...names.map(edge => tableRow(
+      [create("code", edge), complex(l.get(edge)), complex(r.get(edge))],
+      edge === step?.diagonal || edge === step?.newDiagonal ? "edge-highlight" : undefined
+    )));
+  }
+
+  function drawFlip() {
+    const canvas = canvasSize(flipDiagram);
+    if (!canvas || !state.summary) return;
+    const {ctx, width, height} = canvas;
+    const s = state.summary;
+    const step = s.steps[state.step - 1];
+    const narrow = width < 380;
+    ctx.font = "12px Microsoft YaHei UI, system-ui";
+    ctx.textAlign = "center";
+    if (!step?.diagonal) {
+      const faces = step?.trianglesAfter ?? s.triangles;
+      ctx.fillStyle = muted;
+      ctx.fillText(state.step ? "末端三角形按首尾粘合对应" : "按顺时针读每个三角形的边名", width / 2, 24);
+      const shown = faces.slice(0, narrow ? 3 : 4);
+      const dist = width / (shown.length + 1);
+      shown.forEach(([a, b, c], j) => {
+        const cx = dist * (j + 1), top = 65, base = height - 45, half = Math.min(30, dist * 0.32);
+        ctx.strokeStyle = "#619083";
+        ctx.lineWidth = 1.4;
+        ctx.fillStyle = "#e9f4ed";
+        ctx.beginPath();
+        ctx.moveTo(cx, top);
+        ctx.lineTo(cx + half, base);
+        ctx.lineTo(cx - half, base);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = muted;
+        ctx.fillText(a, cx + half / 2 + 10, (top + base) / 2);
+        ctx.fillText(b, cx, base + 17);
+        ctx.fillText(c, cx - half / 2 - 10, (top + base) / 2);
+      });
+      if (faces.length > shown.length) ctx.fillText("另有 " + (faces.length - shown.length) + " 个三角形", width / 2, height - 9);
+      return;
+    }
+    const side = Math.min(105, width / 2 - 76);
+    const top = (height - side) / 2 + 1;
+    const transform = edge => step.relabel?.[edge] ?? edge;
+    [["翻前", false, width * .25], ["翻后", true, width * .75]].forEach(([label, after, cx]) => {
+      ctx.font = "12px Microsoft YaHei UI, system-ui";
+      ctx.fillStyle = muted;
+      ctx.fillText(label, cx, 18);
+      const x = cx - side / 2;
+      ctx.fillStyle = after ? "#eaf4ed" : "#f3ede4";
+      ctx.fillRect(x, top, side, side);
+      ctx.strokeStyle = "#a0b7a9";
+      ctx.lineWidth = 1.3;
+      ctx.strokeRect(x, top, side, side);
+      ctx.strokeStyle = after ? teal : clay;
+      ctx.lineWidth = 2.2;
+      stroke(ctx, x, top + (after ? side : 0), x + side, top + (after ? 0 : side));
+      const edgeText = after ? [step.plus.map(transform), step.minus.map(transform)] : [step.plus, step.minus];
+      ctx.fillStyle = muted;
+      ctx.font = "12px Consolas, monospace";
+      ctx.fillText(edgeText[1][1], cx, top - 7);
+      ctx.fillText(edgeText[1][0], cx, top + side + 15);
+      ctx.fillText(edgeText[0][0], x - 14, top + side / 2 + 4);
+      ctx.fillText(edgeText[0][1], x + side + 14, top + side / 2 + 4);
+      ctx.fillStyle = after ? teal : clay;
+      ctx.fillText(after ? step.newDiagonal : step.diagonal, cx, top + side * .33);
+    });
+    ctx.fillStyle = muted;
+    ctx.font = "17px system-ui";
+    ctx.fillText("→", width / 2, top + side / 2 + 5);
+  }
+
+  function niceStep(width) {
+    const power = 10 ** Math.floor(Math.log10(width));
+    const unit = width / power;
+    return [1, 2, 2.5, 5, 10].find(x => x >= unit) * power;
+  }
+
+  function drawChart() {
+    const area = canvasSize(traceChart);
+    if (!area) return;
+    const {ctx, width, height} = area;
+    const geometry = state.summary?.geometry?.volume;
+    let rows = state.rows.filter(row => Number.isFinite(row.estimate));
+    if (state.window === "tail" && rows.length > 4) rows = rows.slice(Math.floor(rows.length * 0.6));
+    state.points = [];
+    const left = 49, right = width - 29, top = 14, bottom = height - 32;
+    ctx.font = "11px Consolas, monospace";
+    if (!rows.length) {
+      ctx.fillStyle = muted;
+      ctx.font = "12px Microsoft YaHei UI, system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText("等待有效的量子采样点", width / 2, height / 2);
+      return;
+    }
+    const trusted = rows.filter(row => row.status === "ok");
+    const data = (trusted.length ? trusted : rows).map(row => row.estimate);
+    if (geometry !== undefined) data.push(geometry);
+    let low = Math.min(...data), high = Math.max(...data);
+    const minSpan = Math.max(hypotValue(low, high) * 0.006, 1e-4);
+    if (high - low < minSpan) { low -= minSpan / 2; high += minSpan / 2; }
+    const pad = (high - low) * .13;
+    low -= pad;
+    high += pad;
+    let xmin = rows[0].n, xmax = rows.at(-1).n;
+    if (xmin === xmax) { xmin = Math.max(1, xmin - 2); xmax += 2; }
+    const x = n => left + (n - xmin) / (xmax - xmin) * (right - left);
+    const y = v => top + (high - v) / (high - low) * (bottom - top);
+    const yTick = niceStep((high - low) / 5);
+    const xTick = Math.max(1, Math.ceil(niceStep((xmax - xmin) / (width < 440 ? 4 : 7))));
+    ctx.strokeStyle = grid;
+    ctx.lineWidth = 1;
+    ctx.fillStyle = muted;
+    ctx.textAlign = "right";
+    const digits = Math.max(1, Math.min(6, Math.ceil(-Math.log10(yTick)) + (yTick < 1 ? 1 : 0)));
+    for (let v = Math.ceil(low / yTick) * yTick; v <= high; v += yTick) {
+      stroke(ctx, left, y(v), right, y(v));
+      ctx.fillText(fmt(v, digits), left - 7, y(v) + 4, 41);
+    }
+    ctx.textAlign = "center";
+    for (let n = Math.ceil(xmin / xTick) * xTick; n <= xmax; n += xTick) {
+      stroke(ctx, x(n), top, x(n), bottom);
+      ctx.fillText(n, x(n), bottom + 17);
+    }
+    ctx.textAlign = "right";
+    ctx.fillText("n", width - 3, bottom + 17);
+    if (geometry !== undefined) {
+      ctx.strokeStyle = "#6d786f";
+      ctx.setLineDash([5, 4]);
+      stroke(ctx, left, y(geometry), right, y(geometry));
+      ctx.setLineDash([]);
+    }
+    rows.forEach(row => {
+      const raw = y(row.estimate);
+      state.points.push({x: x(row.n), y: Math.max(top, Math.min(bottom, raw)), row});
+    });
+    for (const [residue, color] of [[1, teal], [3, clay]]) {
+      const series = state.points.filter(p => p.row.residue === residue && p.row.status === "ok");
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      series.forEach(({x, y}, i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.stroke();
+      ctx.fillStyle = color;
+      series.forEach(({x, y}) => {
+        if (residue === 1) {
+          ctx.beginPath();
+          ctx.arc(x, y, 2.65, 0, 2 * Math.PI);
+          ctx.fill();
+        } else ctx.fillRect(x - 2.5, y - 2.5, 5, 5);
+      });
+    }
+    ctx.strokeStyle = "#68746a";
+    for (const point of state.points.filter(p => p.row.status !== "ok")) {
+      const {x, y} = point;
+      stroke(ctx, x - 3, y - 3, x + 3, y + 3);
+      stroke(ctx, x - 3, y + 3, x + 3, y - 3);
+    }
+    const selected = state.points.find(p => p.row.n === state.selected);
+    if (selected) {
+      ctx.strokeStyle = "#1d372d";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(selected.x, selected.y, 6, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+  }
+
+  const hypotValue = (a, b) => Math.max(Math.abs(a), Math.abs(b));
+
+  function renderSelected() {
+    const row = state.rows.find(item => item.n === state.selected);
+    byId("estimate").textContent = fmt(row?.estimate, 9);
+    byId("estimate-meta").textContent = row
+      ? "n = " + row.n + " · log |Tr Λₙ| = " + fmt(row.logI, 5) + (row.status !== "ok" ? " · " + rowStatus(row) : "")
+      : "选择图上的采样点";
+  }
+  function selectLevel(n) {
+    state.selected = n;
+    state.selectedByUser = true;
+    renderSelected();
+    redraw();
+  }
+  function rowStatus(row) {
+    return row.error ?? ({ok: "完成", zero: "迹为零或低于精度", cancellation: "相消受限"})[row.status];
+  }
+  function renderRows() {
+    const rows = state.rows;
+    const loss = rows.filter(r => r.status === "cancellation").length;
+    const failures = rows.filter(r => r.status === "error").length;
+    byId("level-rows").replaceChildren(...rows.map(row => {
+      const b = create("button", row.n, "level-select");
+      b.type = "button";
+      b.addEventListener("click", () => selectLevel(row.n));
+      return tableRow([b, fmt(row.logI), fmt(row.estimate), rowStatus(row)]);
+    }));
+    const note = byId("numeric-note");
+    note.hidden = !loss && !failures;
+    byId("loss-legend").hidden = !loss;
+    note.textContent = [loss ? loss + " 个点的迹发生强相消，灰色叉号表示双精度结果受限。" : "",
+      failures ? failures + " 个阶数未通过计算，可展开数据查看原因。" : ""].filter(Boolean).join(" ");
+    byId("save-csv").disabled = !rows.length;
+  }
+
+  function requestMatrices() {
+    if (!state.summary) return;
+    const n = Number(matrixN.value);
+    state.matrixRequest++;
+    state.matrices = null;
+    byId("matrix-run").disabled = true;
+    byId("save-matrix").disabled = true;
+    operatorSelect.disabled = true;
+    operatorSelect.replaceChildren(create("option", "计算中"));
+    byId("matrix-status").textContent = "正在计算 n = " + n + " 的矩阵";
+    byId("matrix-details").replaceChildren();
+    redraw();
+    worker.postMessage({kind: "matrix", n, id: state.matrixRequest});
+  }
+
+  function renderMatrices(value) {
+    state.matrices = value;
+    state.cell = [0, 0];
+    const {operators, generators} = value.detail;
+    state.operators = [...operators, ...generators];
+    operatorSelect.replaceChildren(...state.operators.map((op, i) => {
+      const option = create("option", op.name);
+      option.value = i;
+      return option;
+    }));
+    operatorSelect.disabled = false;
+    byId("matrix-run").disabled = false;
+    byId("save-matrix").disabled = false;
+    byId("matrix-status").textContent = "n = " + value.n + " · " + value.dimension + " × " + value.dimension +
+      " · 最大交织残差 " + sci(value.residual);
+    renderCell();
+  }
+
+  function renderCell() {
+    if (!state.matrices) return;
+    const op = state.operators[Number(operatorSelect.value)];
+    const {n, re, im} = op.matrix;
+    const [i, j] = state.cell;
+    const value = [re[i * n + j], im[i * n + j]];
+    const entries = [["复数值", complex(value, 8)], ["模", fmt(Math.hypot(...value), 8)]];
+    if (op.logQDL) {
+      const q = state.matrices.n;
+      const k = 2 * j % q;
+      const exponent = -op.s * i * i + (2 - op.s) * j * j + 4 * op.s * i * j + i - j;
+      entries.push(["u", complex(op.u)], ["v", complex(op.v)], ["QDL 下标", k], ["q 的指数", exponent],
+        ["log |QDL|", fmt(op.logQDL[k])], ["归一化对数", fmt(op.logNormalization)]);
+    }
+    if (op.shift !== undefined) entries.push(["T 的位移", op.shift], ["T 的相位系数", op.phase]);
+    if (op.logDet !== undefined) entries.push(["log |det|", sci(op.logDet)]);
+    if (op.residual !== undefined) entries.push(["交织残差", sci(op.residual)]);
+    detailList(byId("matrix-details"), op.name + " [" + i + ", " + j + "]", entries);
+  }
+
+  function drawMatrix() {
+    const canvas = canvasSize(matrixCanvas);
+    if (!canvas || !state.matrices) return;
+    const {ctx, width, height} = canvas;
+    const op = state.operators[Number(operatorSelect.value)];
+    const {n, re, im} = op.matrix;
+    const side = Math.min(width, height) - 31, left = 21, top = 9, cell = side / n;
+    state.matrixBounds = {side, left, top, n};
+    let max = 0;
+    for (let k = 0; k < re.length; k++) max = Math.max(max, Math.hypot(re[k], im[k]));
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        const k = i * n + j;
+        const a = max ? Math.sqrt(Math.hypot(re[k], im[k]) / max) : 0;
+        ctx.fillStyle = "rgb(" + Math.round(237 - a * 216) + "," + Math.round(243 - a * 140) + "," +
+          Math.round(237 - a * 155) + ")";
+        ctx.fillRect(left + j * cell, top + i * cell, cell + (n > 30 ? .3 : -.5), cell + (n > 30 ? .3 : -.5));
+      }
+    }
+    ctx.strokeStyle = "#b95431";
+    ctx.lineWidth = Math.min(2, cell);
+    ctx.strokeRect(left + state.cell[1] * cell, top + state.cell[0] * cell, cell, cell);
+    ctx.font = "11px Consolas, monospace";
+    ctx.fillStyle = muted;
+    ctx.textAlign = "center";
+    const ticks = n <= 8 ? [...Array(n).keys()] : [...new Set([0, Math.floor(n / 2), n - 1])];
+    for (const k of ticks) {
+      ctx.fillText(k, left + (k + .5) * cell, top + side + 13);
+      ctx.fillText(k, left / 2 - 1, top + (k + .5) * cell + 4, left - 3);
+    }
+  }
+
+  function redraw() {
+    if (frameRequested) return;
+    frameRequested = true;
+    requestAnimationFrame(() => {
+      frameRequested = false;
+      drawChart();
+      drawFlip();
+      drawMatrix();
+    });
+  }
+
+  function nearest(event) {
+    const visible = state.points;
+    if (!visible.length) return null;
+    const rect = traceChart.getBoundingClientRect();
+    const x = event.clientX - rect.left, y = event.clientY - rect.top;
+    return visible.reduce((winner, candidate) =>
+      Math.hypot(x - candidate.x, y - candidate.y) < Math.hypot(x - winner.x, y - winner.y) ? candidate : winner);
+  }
+
+  traceChart.addEventListener("pointermove", event => {
+    const point = nearest(event);
+    if (!point || event.pointerType === "touch") { tooltip.hidden = true; return; }
+    tooltip.hidden = false;
+    tooltip.textContent = "n = " + point.row.n + "\nVₙ = " + fmt(point.row.estimate, 8) +
+      (point.row.status !== "ok" ? "\n" + rowStatus(point.row) : "");
+    tooltip.style.top = Math.max(4, point.y - 49) + "px";
+    tooltip.style.left = Math.max(2, Math.min(point.x + 8, traceChart.clientWidth - tooltip.offsetWidth - 2)) + "px";
+  });
+  traceChart.addEventListener("pointerleave", () => { tooltip.hidden = true; });
+  traceChart.addEventListener("click", event => {
+    const point = nearest(event);
+    if (point) selectLevel(point.row.n);
+  });
+  traceChart.addEventListener("keydown", event => {
+    const {key} = event;
+    if (!["ArrowLeft", "ArrowRight"].includes(key) || !state.points.length) return;
+    event.preventDefault();
+    const i = state.points.findIndex(point => point.row.n === state.selected);
+    const next = Math.max(0, Math.min(state.points.length - 1, i + (key === "ArrowLeft" ? -1 : 1)));
+    selectLevel(state.points[next].row.n);
+  });
+  document.querySelectorAll("[data-window]").forEach(button => button.addEventListener("click", () => {
+    state.window = button.dataset.window;
+    document.querySelectorAll("[data-window]").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+    redraw();
+  }));
+
+  matrixCanvas.addEventListener("click", event => {
+    if (!state.matrices) return;
+    const {left, top, n, side} = state.matrixBounds;
+    const rect = matrixCanvas.getBoundingClientRect();
+    const i = Math.floor((event.clientY - rect.top - top) * n / side);
+    const j = Math.floor((event.clientX - rect.left - left) * n / side);
+    if (i < 0 || j < 0 || i >= n || j >= n) return;
+    state.cell = [i, j];
+    renderCell();
+    redraw();
+  });
+  matrixCanvas.addEventListener("keydown", event => {
+    if (!state.matrices) return;
+    const change = {ArrowDown: [1, 0], ArrowUp: [-1, 0], ArrowRight: [0, 1], ArrowLeft: [0, -1]}[event.key];
+    if (!change) return;
+    event.preventDefault();
+    const n = state.matrices.dimension;
+    state.cell = state.cell.map((x, i) => Math.max(0, Math.min(n - 1, x + change[i])));
+    renderCell();
+    redraw();
+  });
+  operatorSelect.addEventListener("change", () => { renderCell(); redraw(); });
+  byId("matrix-run").addEventListener("click", requestMatrices);
+  byId("save-csv").addEventListener("click", () => download("quantum-volume.csv", [
+    "n,dimension,volume_estimate,log_trace_modulus,cancellation_ratio,status",
+    ...state.rows.map(row => [row.n, row.dimension, row.estimate, row.logI, row.cancellation, row.status].join(","))
+  ].join("\r\n"), "text/csv;charset=utf-8"));
+  byId("save-matrix").addEventListener("click", () => {
+    const stringify = (_, value) => ArrayBuffer.isView(value) ? Array.from(value) : value;
+    download("intertwiners-n" + state.matrices.n + ".json",
+      JSON.stringify({summary: state.summary, result: state.matrices}, stringify, 2), "application/json");
+  });
+  byId("save-input").addEventListener("click", () => download("surface-input.json", jsonInput.value, "application/json"));
+  byId("stop").addEventListener("click", () => {
+    worker.terminate();
+    worker = null;
+    byId("matrix-run").disabled = true;
+    setRunning(false, "已停止，保留已完成的阶数");
+    renderRows();
+  });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    state.selectedByUser = false;
+    run();
+  });
+  mode.addEventListener("change", renderMode);
+  document.querySelectorAll("[data-example]").forEach(button => button.addEventListener("click", () => {
+    state.selectedByUser = false;
+    loadExample(button.dataset.example);
+  }));
+  const resize = new ResizeObserver(redraw);
+  [traceChart, flipDiagram, matrixCanvas].forEach(canvas => resize.observe(canvas));
+  jsonInput.value = JSON.stringify(window.volumeExample, null, 2);
+  loadExample("LR");
+})();
+</script>
+</body>
+</html>
